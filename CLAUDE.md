@@ -84,6 +84,50 @@ The prototype implements these core user flows:
 - Masonry grid is the gold standard for visual discovery
 - Gamification should feel earned, not cheap
 
+## Implementation Phases
+
+| Phase | Focus | Status |
+|-------|-------|--------|
+| **Phase 1** | Foundation - Layout, components, dark theme | ✅ Complete |
+| **Phase 2** | Cards & Feed - Hover states, filters, tabs, loading | ⬜ Not Started |
+| **Phase 3** | Interactions - Search, save modal, detail modal, AI panel | ⬜ Not Started |
+| **Phase 4** | Gamification - Streak/XP, onboarding, responsive | ⬜ Not Started |
+
+### Phase 1 Completed Items
+- [x] Next.js 15 scaffolded with TypeScript, Tailwind, App Router
+- [x] Dependencies: react-masonry-css, motion, lucide-react
+- [x] Design tokens in `src/app/globals.css`
+- [x] Types: `src/types/` (content, user, board)
+- [x] Mock data: `src/data/` (26 cards, 12 topics, user, 6 boards)
+- [x] UI primitives: Button, Badge, Avatar, IconButton
+- [x] Layout: Header, Sidebar, PageLayout
+- [x] Feed: MasonryGrid, ContentCard with hover animations
+- [x] Main page assembled with working feed
+
+### Phase 2 Acceptance Criteria
+- [ ] AI Summary section shows 3 bullet points
+- [ ] Hover: card scales to 1.02 with elevated shadow
+- [ ] Category pills: Papers, Repos, Courses, News, Video, All
+- [ ] Tabs: Daily Picks, For You, Following, Collections
+- [ ] Skeleton loading cards with pulse animation
+- [ ] Infinite scroll simulation
+
+### Phase 3 Acceptance Criteria
+- [ ] Search bar with ⌘K shortcut
+- [ ] Autocomplete with thumbnails and trending
+- [ ] Save modal with board picker (Pinterest pattern)
+- [ ] Detail modal with split-panel layout
+- [ ] AI explanation panel with question chips
+
+### Phase 4 Acceptance Criteria
+- [ ] Streak counter with milestone styling
+- [ ] XP award animations (+10 XP float-up)
+- [ ] Daily goal progress bar
+- [ ] 4-step onboarding wizard
+- [ ] Responsive: 1-5 columns based on breakpoint
+
+**GitHub:** https://github.com/scarnyc/ai-learning-aggregator
+
 ## Claude Code Settings
 
 This project uses a lean plugin/MCP configuration to reduce startup context (~30% → ~15%).
