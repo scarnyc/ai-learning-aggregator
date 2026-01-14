@@ -1,0 +1,787 @@
+import type { ContentCard, ContentType, SearchSuggestion } from '@/types';
+
+// Helper to generate random timestamps within the last 7 days
+const getRandomTimestamp = (): Date => {
+  const now = new Date();
+  const daysAgo = Math.random() * 7;
+  return new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
+};
+
+export const mockContent: ContentCard[] = [
+  // PAPERS
+  {
+    id: 'paper-1',
+    type: 'PAPER',
+    title: 'Attention Is All You Need: Revisiting Transformers in the Age of Mixture of Experts',
+    source: {
+      name: 'arXiv',
+      favicon: 'https://arxiv.org/favicon.ico',
+      url: 'https://arxiv.org',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/paper-1/400/300',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Proposes hybrid architecture combining dense attention with sparse MoE layers',
+      'Achieves 2.3x throughput improvement while maintaining quality on language benchmarks',
+      'Open-sources training code and model weights for reproducibility',
+    ],
+    xpReward: 18,
+    saveCount: 1247,
+    commentCount: 89,
+    isSaved: false,
+    isRead: false,
+    topics: ['llms', 'research-papers'],
+    externalUrl: 'https://arxiv.org/abs/2401.00001',
+  },
+  {
+    id: 'paper-2',
+    type: 'PAPER',
+    title: 'Constitutional AI: Harmlessness from AI Feedback',
+    source: {
+      name: 'arXiv',
+      favicon: 'https://arxiv.org/favicon.ico',
+      url: 'https://arxiv.org',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/paper-2/400/350',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Introduces RLAIF where AI provides feedback on its own outputs against a constitution',
+      'Demonstrates significant reduction in harmful outputs without human labeling',
+      'Principles-based approach allows for transparent alignment goals',
+    ],
+    xpReward: 20,
+    saveCount: 2134,
+    commentCount: 156,
+    isSaved: true,
+    isRead: true,
+    topics: ['ethics-safety', 'llms', 'research-papers'],
+    externalUrl: 'https://arxiv.org/abs/2212.08073',
+  },
+  {
+    id: 'paper-3',
+    type: 'PAPER',
+    title: 'ReAct: Synergizing Reasoning and Acting in Language Models',
+    source: {
+      name: 'arXiv',
+      favicon: 'https://arxiv.org/favicon.ico',
+      url: 'https://arxiv.org',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/paper-3/400/280',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Combines chain-of-thought reasoning with action generation in unified prompts',
+      'Agents interleave thinking steps with tool calls for more reliable execution',
+      'Shows 34% improvement on knowledge-intensive tasks vs. pure reasoning',
+    ],
+    xpReward: 16,
+    saveCount: 1893,
+    commentCount: 124,
+    isSaved: false,
+    isRead: false,
+    topics: ['agents', 'prompt-engineering', 'research-papers'],
+    externalUrl: 'https://arxiv.org/abs/2210.03629',
+  },
+  {
+    id: 'paper-4',
+    type: 'PAPER',
+    title: 'Scaling Laws for Neural Language Models: What We Learned Training GPT-5',
+    source: {
+      name: 'arXiv',
+      favicon: 'https://arxiv.org/favicon.ico',
+      url: 'https://arxiv.org',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/paper-4/400/320',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Empirical analysis of compute-optimal training across 1000+ experiments',
+      'Reveals new insights on data quality vs. quantity tradeoffs at scale',
+      'Proposes updated Chinchilla-style laws accounting for inference costs',
+    ],
+    xpReward: 19,
+    saveCount: 3421,
+    commentCount: 267,
+    isSaved: false,
+    isRead: false,
+    topics: ['llms', 'research-papers'],
+    externalUrl: 'https://arxiv.org/abs/2401.00002',
+  },
+  {
+    id: 'paper-5',
+    type: 'PAPER',
+    title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+    source: {
+      name: 'arXiv',
+      favicon: 'https://arxiv.org/favicon.ico',
+      url: 'https://arxiv.org',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/paper-5/400/290',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Foundational RAG paper combining dense retrievers with seq2seq generation',
+      'Outperforms pure parametric models on open-domain QA by 15 points',
+      'Establishes benchmark methodology still used in modern RAG evaluation',
+    ],
+    xpReward: 17,
+    saveCount: 4523,
+    commentCount: 312,
+    isSaved: true,
+    isRead: false,
+    topics: ['rag', 'nlp', 'research-papers'],
+    externalUrl: 'https://arxiv.org/abs/2005.11401',
+  },
+
+  // REPOS
+  {
+    id: 'repo-1',
+    type: 'REPO',
+    title: 'huggingface/transformers',
+    source: {
+      name: 'GitHub',
+      favicon: 'https://github.githubassets.com/favicons/favicon.svg',
+      url: 'https://github.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/repo-1/400/250',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Industry-standard library for transformer models with 130k+ GitHub stars',
+      'Supports 200+ pretrained models including BERT, GPT, T5, and LLaMA variants',
+      'Unified API for training, inference, and model sharing via Hugging Face Hub',
+    ],
+    xpReward: 12,
+    saveCount: 8934,
+    commentCount: 423,
+    isSaved: false,
+    isRead: true,
+    topics: ['llms', 'nlp', 'mlops'],
+    externalUrl: 'https://github.com/huggingface/transformers',
+  },
+  {
+    id: 'repo-2',
+    type: 'REPO',
+    title: 'langchain-ai/langchain',
+    source: {
+      name: 'GitHub',
+      favicon: 'https://github.githubassets.com/favicons/favicon.svg',
+      url: 'https://github.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/repo-2/400/280',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Framework for building LLM-powered applications with chains and agents',
+      'Integrates with 100+ vector stores, LLMs, and tools out of the box',
+      'New LCEL syntax enables composable, streaming-first architectures',
+    ],
+    xpReward: 14,
+    saveCount: 6721,
+    commentCount: 567,
+    isSaved: true,
+    isRead: false,
+    topics: ['agents', 'rag', 'llms'],
+    externalUrl: 'https://github.com/langchain-ai/langchain',
+  },
+  {
+    id: 'repo-3',
+    type: 'REPO',
+    title: 'openai/openai-cookbook',
+    source: {
+      name: 'GitHub',
+      favicon: 'https://github.githubassets.com/favicons/favicon.svg',
+      url: 'https://github.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/repo-3/400/260',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Official collection of examples and guides for OpenAI API usage',
+      'Covers embeddings, fine-tuning, function calling, and vision APIs',
+      'Production-ready code patterns vetted by OpenAI engineering team',
+    ],
+    xpReward: 11,
+    saveCount: 4532,
+    commentCount: 234,
+    isSaved: false,
+    isRead: false,
+    topics: ['prompt-engineering', 'llms'],
+    externalUrl: 'https://github.com/openai/openai-cookbook',
+  },
+  {
+    id: 'repo-4',
+    type: 'REPO',
+    title: 'microsoft/autogen',
+    source: {
+      name: 'GitHub',
+      favicon: 'https://github.githubassets.com/favicons/favicon.svg',
+      url: 'https://github.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/repo-4/400/300',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Multi-agent conversation framework for complex task automation',
+      'Supports human-in-the-loop workflows and code execution sandboxes',
+      'Native support for GPT-4, Claude, and open-source LLMs',
+    ],
+    xpReward: 15,
+    saveCount: 5123,
+    commentCount: 389,
+    isSaved: false,
+    isRead: false,
+    topics: ['agents', 'llms'],
+    externalUrl: 'https://github.com/microsoft/autogen',
+  },
+  {
+    id: 'repo-5',
+    type: 'REPO',
+    title: 'vllm-project/vllm',
+    source: {
+      name: 'GitHub',
+      favicon: 'https://github.githubassets.com/favicons/favicon.svg',
+      url: 'https://github.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/repo-5/400/270',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'High-throughput LLM serving with PagedAttention memory management',
+      'Up to 24x higher throughput than HuggingFace text-generation-inference',
+      'Production-ready with OpenAI-compatible API server included',
+    ],
+    xpReward: 16,
+    saveCount: 3892,
+    commentCount: 278,
+    isSaved: false,
+    isRead: false,
+    topics: ['mlops', 'llms'],
+    externalUrl: 'https://github.com/vllm-project/vllm',
+  },
+
+  // COURSES
+  {
+    id: 'course-1',
+    type: 'COURSE',
+    title: 'Deep Learning Specialization',
+    source: {
+      name: 'Coursera',
+      favicon: 'https://www.coursera.org/favicon.ico',
+      url: 'https://coursera.org',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/course-1/400/300',
+    timestamp: getRandomTimestamp(),
+    duration: '3 months',
+    aiSummary: [
+      'Andrew Ng\'s foundational course covering neural networks from scratch',
+      'Includes CNNs, RNNs, and practical deep learning projects',
+      'Certificate recognized by major tech companies worldwide',
+    ],
+    xpReward: 20,
+    saveCount: 12453,
+    commentCount: 892,
+    isSaved: false,
+    isRead: false,
+    topics: ['llms', 'computer-vision', 'nlp'],
+    externalUrl: 'https://www.coursera.org/specializations/deep-learning',
+  },
+  {
+    id: 'course-2',
+    type: 'COURSE',
+    title: 'LLM Engineering: From Prototype to Production',
+    source: {
+      name: 'DataCamp',
+      favicon: 'https://www.datacamp.com/favicon.ico',
+      url: 'https://datacamp.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/course-2/400/280',
+    timestamp: getRandomTimestamp(),
+    duration: '6 hours',
+    aiSummary: [
+      'Hands-on course covering RAG, fine-tuning, and prompt optimization',
+      'Build production-ready LLM apps with proper evaluation frameworks',
+      'Includes real-world case studies from industry practitioners',
+    ],
+    xpReward: 18,
+    saveCount: 3421,
+    commentCount: 234,
+    isSaved: true,
+    isRead: false,
+    topics: ['llms', 'rag', 'mlops'],
+    externalUrl: 'https://www.datacamp.com/courses/llm-engineering',
+  },
+  {
+    id: 'course-3',
+    type: 'COURSE',
+    title: 'Prompt Engineering for Developers',
+    source: {
+      name: 'DeepLearning.AI',
+      favicon: 'https://www.deeplearning.ai/favicon.ico',
+      url: 'https://deeplearning.ai',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/course-3/400/260',
+    timestamp: getRandomTimestamp(),
+    duration: '2 hours',
+    aiSummary: [
+      'Short course by Andrew Ng and Isa Fulford on ChatGPT API best practices',
+      'Covers iterative prompt development, summarization, and inference',
+      'Free course with interactive Jupyter notebooks',
+    ],
+    xpReward: 10,
+    saveCount: 8932,
+    commentCount: 567,
+    isSaved: false,
+    isRead: true,
+    topics: ['prompt-engineering', 'llms'],
+    externalUrl: 'https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering/',
+  },
+  {
+    id: 'course-4',
+    type: 'COURSE',
+    title: 'MLOps Zoomcamp 2025',
+    source: {
+      name: 'DataTalks.Club',
+      favicon: 'https://datatalks.club/favicon.ico',
+      url: 'https://datatalks.club',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/course-4/400/290',
+    timestamp: getRandomTimestamp(),
+    duration: '10 weeks',
+    aiSummary: [
+      'Free comprehensive MLOps course with hands-on projects',
+      'Covers experiment tracking, model deployment, and monitoring',
+      'Community-driven with peer code reviews and weekly office hours',
+    ],
+    xpReward: 20,
+    saveCount: 2341,
+    commentCount: 156,
+    isSaved: false,
+    isRead: false,
+    topics: ['mlops'],
+    externalUrl: 'https://github.com/DataTalksClub/mlops-zoomcamp',
+  },
+
+  // NEWS
+  {
+    id: 'news-1',
+    type: 'NEWS',
+    title: 'OpenAI Announces GPT-5: Multimodal Reasoning Takes a Leap Forward',
+    source: {
+      name: 'The Verge',
+      favicon: 'https://www.theverge.com/favicon.ico',
+      url: 'https://theverge.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/news-1/400/300',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'GPT-5 demonstrates PhD-level reasoning on math and science benchmarks',
+      'New native multimodal architecture processes text, images, and audio jointly',
+      'API pricing remains competitive with 2x context window increase',
+    ],
+    xpReward: 10,
+    saveCount: 4532,
+    commentCount: 892,
+    isSaved: false,
+    isRead: false,
+    topics: ['llms', 'industry-news'],
+    externalUrl: 'https://www.theverge.com/2025/1/14/gpt-5-announcement',
+  },
+  {
+    id: 'news-2',
+    type: 'NEWS',
+    title: 'Anthropic Raises $2B Series D as Enterprise AI Demand Surges',
+    source: {
+      name: 'TechCrunch',
+      favicon: 'https://techcrunch.com/favicon.ico',
+      url: 'https://techcrunch.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/news-2/400/280',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Funding led by Google and existing investors at $60B valuation',
+      'Company reports 5x revenue growth driven by Claude Enterprise adoption',
+      'Plans to expand constitutional AI research and safety initiatives',
+    ],
+    xpReward: 10,
+    saveCount: 2134,
+    commentCount: 345,
+    isSaved: false,
+    isRead: true,
+    topics: ['industry-news', 'ethics-safety'],
+    externalUrl: 'https://techcrunch.com/2025/1/13/anthropic-series-d',
+  },
+  {
+    id: 'news-3',
+    type: 'NEWS',
+    title: 'Meta Open-Sources Llama 4: Competitive with GPT-4 on All Benchmarks',
+    source: {
+      name: 'Ars Technica',
+      favicon: 'https://arstechnica.com/favicon.ico',
+      url: 'https://arstechnica.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/news-3/400/260',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Llama 4 405B achieves state-of-the-art results on reasoning and coding',
+      'Available under permissive license for commercial use',
+      'Includes new mixture-of-experts variants for efficient deployment',
+    ],
+    xpReward: 12,
+    saveCount: 5678,
+    commentCount: 723,
+    isSaved: true,
+    isRead: false,
+    topics: ['llms', 'industry-news'],
+    externalUrl: 'https://arstechnica.com/2025/1/12/meta-llama-4-release',
+  },
+  {
+    id: 'news-4',
+    type: 'NEWS',
+    title: 'EU AI Act Enforcement Begins: What Companies Need to Know',
+    source: {
+      name: 'MIT Tech Review',
+      favicon: 'https://www.technologyreview.com/favicon.ico',
+      url: 'https://technologyreview.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/news-4/400/300',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'High-risk AI systems now require conformity assessments and audits',
+      'Foundation model providers must publish training data summaries',
+      'Fines up to 7% of global revenue for non-compliance',
+    ],
+    xpReward: 14,
+    saveCount: 1892,
+    commentCount: 234,
+    isSaved: false,
+    isRead: false,
+    topics: ['ethics-safety', 'industry-news'],
+    externalUrl: 'https://www.technologyreview.com/2025/1/11/eu-ai-act-enforcement',
+  },
+
+  // VIDEOS
+  {
+    id: 'video-1',
+    type: 'VIDEO',
+    title: 'Building Production RAG Systems: Lessons from 1000 Deployments',
+    source: {
+      name: 'YouTube',
+      favicon: 'https://www.youtube.com/favicon.ico',
+      url: 'https://youtube.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/video-1/400/225',
+    timestamp: getRandomTimestamp(),
+    duration: '45:23',
+    aiSummary: [
+      'Common failure modes in RAG: chunking, embedding selection, retrieval',
+      'Hybrid search combining dense + sparse retrieval outperforms pure approaches',
+      'Practical evaluation framework for measuring RAG quality in production',
+    ],
+    xpReward: 15,
+    saveCount: 3421,
+    commentCount: 267,
+    isSaved: false,
+    isRead: false,
+    topics: ['rag', 'mlops'],
+    externalUrl: 'https://www.youtube.com/watch?v=abc123',
+  },
+  {
+    id: 'video-2',
+    type: 'VIDEO',
+    title: 'Andrej Karpathy: Let\'s Build GPT from Scratch',
+    source: {
+      name: 'YouTube',
+      favicon: 'https://www.youtube.com/favicon.ico',
+      url: 'https://youtube.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/video-2/400/225',
+    timestamp: getRandomTimestamp(),
+    duration: '1:56:20',
+    aiSummary: [
+      'Step-by-step implementation of GPT architecture in pure PyTorch',
+      'Covers attention mechanism, positional encoding, and training loop',
+      'Best resource for deeply understanding transformer internals',
+    ],
+    xpReward: 20,
+    saveCount: 15234,
+    commentCount: 1234,
+    isSaved: true,
+    isRead: true,
+    topics: ['llms', 'research-papers'],
+    externalUrl: 'https://www.youtube.com/watch?v=kCc8FmEb1nY',
+  },
+  {
+    id: 'video-3',
+    type: 'VIDEO',
+    title: 'Fine-tuning Llama 3 with QLoRA: Complete Tutorial',
+    source: {
+      name: 'YouTube',
+      favicon: 'https://www.youtube.com/favicon.ico',
+      url: 'https://youtube.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/video-3/400/225',
+    timestamp: getRandomTimestamp(),
+    duration: '32:15',
+    aiSummary: [
+      'Full walkthrough of QLoRA fine-tuning on custom dataset',
+      'Covers data preparation, hyperparameter selection, and evaluation',
+      'Achievable on single 24GB GPU with 4-bit quantization',
+    ],
+    xpReward: 16,
+    saveCount: 4521,
+    commentCount: 345,
+    isSaved: false,
+    isRead: false,
+    topics: ['fine-tuning', 'llms'],
+    externalUrl: 'https://www.youtube.com/watch?v=def456',
+  },
+  {
+    id: 'video-4',
+    type: 'VIDEO',
+    title: 'AI Agents Explained: From ReAct to AutoGPT',
+    source: {
+      name: 'YouTube',
+      favicon: 'https://www.youtube.com/favicon.ico',
+      url: 'https://youtube.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/video-4/400/225',
+    timestamp: getRandomTimestamp(),
+    duration: '28:47',
+    aiSummary: [
+      'Clear breakdown of agent architectures: ReAct, Plan-and-Execute, LATS',
+      'Compares tool-calling approaches across OpenAI, Anthropic, and open models',
+      'Practical tips for building reliable agents that don\'t loop forever',
+    ],
+    xpReward: 14,
+    saveCount: 2893,
+    commentCount: 189,
+    isSaved: false,
+    isRead: false,
+    topics: ['agents', 'llms'],
+    externalUrl: 'https://www.youtube.com/watch?v=ghi789',
+  },
+
+  // TWEETS
+  {
+    id: 'tweet-1',
+    type: 'TWEET',
+    title: 'Thread: 10 Prompt Engineering Techniques That Actually Work',
+    source: {
+      name: 'X (Twitter)',
+      favicon: 'https://abs.twimg.com/favicons/twitter.ico',
+      url: 'https://x.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/tweet-1/400/400',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Chain-of-thought, self-consistency, and tree-of-thought compared',
+      'Real examples showing 40% accuracy improvement on reasoning tasks',
+      'Template library included for common use cases',
+    ],
+    xpReward: 8,
+    saveCount: 5432,
+    commentCount: 234,
+    isSaved: false,
+    isRead: false,
+    topics: ['prompt-engineering'],
+    externalUrl: 'https://x.com/user/status/123',
+  },
+  {
+    id: 'tweet-2',
+    type: 'TWEET',
+    title: 'Thread: How We Reduced LLM Costs by 80% Without Losing Quality',
+    source: {
+      name: 'X (Twitter)',
+      favicon: 'https://abs.twimg.com/favicons/twitter.ico',
+      url: 'https://x.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/tweet-2/400/400',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Tiered model routing: fast model for simple tasks, GPT-4 for complex',
+      'Semantic caching reduced repeat query costs by 60%',
+      'Prompt compression techniques maintain quality with fewer tokens',
+    ],
+    xpReward: 10,
+    saveCount: 3892,
+    commentCount: 178,
+    isSaved: true,
+    isRead: false,
+    topics: ['mlops', 'llms'],
+    externalUrl: 'https://x.com/user/status/456',
+  },
+  {
+    id: 'tweet-3',
+    type: 'TWEET',
+    title: 'Thread: The State of Open Source LLMs in 2025',
+    source: {
+      name: 'X (Twitter)',
+      favicon: 'https://abs.twimg.com/favicons/twitter.ico',
+      url: 'https://x.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/tweet-3/400/400',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Comprehensive benchmark comparison of Llama, Mistral, and Qwen families',
+      'Licensing deep-dive: truly open vs. restricted commercial use',
+      'Recommendations for different use cases and budget constraints',
+    ],
+    xpReward: 12,
+    saveCount: 6721,
+    commentCount: 423,
+    isSaved: false,
+    isRead: true,
+    topics: ['llms', 'industry-news'],
+    externalUrl: 'https://x.com/user/status/789',
+  },
+  {
+    id: 'tweet-4',
+    type: 'TWEET',
+    title: 'Thread: Why Your RAG System Isn\'t Working (And How to Fix It)',
+    source: {
+      name: 'X (Twitter)',
+      favicon: 'https://abs.twimg.com/favicons/twitter.ico',
+      url: 'https://x.com',
+      verified: true,
+    },
+    imageUrl: 'https://picsum.photos/seed/tweet-4/400/400',
+    timestamp: getRandomTimestamp(),
+    aiSummary: [
+      'Top 5 RAG failure modes with diagnostic techniques',
+      'Reranking and query expansion fixes for recall issues',
+      'When to use RAG vs. fine-tuning decision framework',
+    ],
+    xpReward: 11,
+    saveCount: 4123,
+    commentCount: 267,
+    isSaved: false,
+    isRead: false,
+    topics: ['rag'],
+    externalUrl: 'https://x.com/user/status/101112',
+  },
+];
+
+// Search suggestions
+export const mockSearchSuggestions: SearchSuggestion[] = [
+  {
+    id: 'search-1',
+    query: 'attention mechanism explained',
+    thumbnail: 'https://picsum.photos/seed/search-1/60/60',
+    resultCount: 234,
+    trending: true,
+  },
+  {
+    id: 'search-2',
+    query: 'RAG vs fine-tuning',
+    thumbnail: 'https://picsum.photos/seed/search-2/60/60',
+    resultCount: 156,
+    trending: true,
+  },
+  {
+    id: 'search-3',
+    query: 'langchain tutorial',
+    thumbnail: 'https://picsum.photos/seed/search-3/60/60',
+    resultCount: 423,
+    trending: false,
+  },
+  {
+    id: 'search-4',
+    query: 'prompt engineering best practices',
+    thumbnail: 'https://picsum.photos/seed/search-4/60/60',
+    resultCount: 312,
+    trending: true,
+  },
+  {
+    id: 'search-5',
+    query: 'llama 4 fine-tuning guide',
+    thumbnail: 'https://picsum.photos/seed/search-5/60/60',
+    resultCount: 89,
+    trending: false,
+  },
+  {
+    id: 'search-6',
+    query: 'vector database comparison',
+    thumbnail: 'https://picsum.photos/seed/search-6/60/60',
+    resultCount: 178,
+    trending: false,
+  },
+  {
+    id: 'search-7',
+    query: 'AI agent frameworks',
+    thumbnail: 'https://picsum.photos/seed/search-7/60/60',
+    resultCount: 267,
+    trending: true,
+  },
+  {
+    id: 'search-8',
+    query: 'transformer architecture deep dive',
+    thumbnail: 'https://picsum.photos/seed/search-8/60/60',
+    resultCount: 198,
+    trending: false,
+  },
+];
+
+// Helper functions
+export const getContentByType = (type: ContentType): ContentCard[] => {
+  return mockContent.filter((item) => item.type === type);
+};
+
+export const getContentByTopic = (topicId: string): ContentCard[] => {
+  return mockContent.filter((item) => item.topics.includes(topicId));
+};
+
+export const getSavedContent = (): ContentCard[] => {
+  return mockContent.filter((item) => item.isSaved);
+};
+
+export const getUnreadContent = (): ContentCard[] => {
+  return mockContent.filter((item) => !item.isRead);
+};
+
+export const getContentById = (id: string): ContentCard | undefined => {
+  return mockContent.find((item) => item.id === id);
+};
+
+export const getTrendingContent = (limit: number = 10): ContentCard[] => {
+  return [...mockContent]
+    .sort((a, b) => b.saveCount - a.saveCount)
+    .slice(0, limit);
+};
+
+export const getRecentContent = (limit: number = 10): ContentCard[] => {
+  return [...mockContent]
+    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
+    .slice(0, limit);
+};
+
+export const searchContent = (query: string): ContentCard[] => {
+  const lowerQuery = query.toLowerCase();
+  return mockContent.filter(
+    (item) =>
+      item.title.toLowerCase().includes(lowerQuery) ||
+      item.aiSummary.some((s) => s.toLowerCase().includes(lowerQuery)) ||
+      item.topics.some((t) => t.toLowerCase().includes(lowerQuery))
+  );
+};
+
+export const getTrendingSuggestions = (): SearchSuggestion[] => {
+  return mockSearchSuggestions.filter((s) => s.trending);
+};
