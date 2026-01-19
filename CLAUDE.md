@@ -66,7 +66,7 @@ The prototype implements these core user flows:
 | SearchBar | Full-width with visual autocomplete dropdown |
 | SaveModal | Board picker with create new board option |
 | DetailModal | Split-panel with content + AI explanation |
-| Sidebar | Left navigation with topics and gamification stats |
+| Sidebar | Left navigation with main nav items |
 | Header | Logo, search, streak counter, XP, user avatar |
 
 ## Reference Materials
@@ -100,7 +100,7 @@ The prototype implements these core user flows:
 - [x] Types: `src/types/` (content, user, board)
 - [x] Mock data: `src/data/` (26 cards, 12 topics, user, 6 boards)
 - [x] UI primitives: Button, Badge, Avatar, IconButton
-- [x] Layout: Header, Sidebar, PageLayout
+- [x] Layout: Header, Sidebar (main nav only), PageLayout
 - [x] Feed: MasonryGrid, ContentCard with hover animations
 - [x] Main page assembled with working feed
 
