@@ -3,7 +3,7 @@
 import { motion } from 'motion/react';
 import { Bookmark, MessageCircle, ExternalLink, Bot } from 'lucide-react';
 import { Badge, IconButton } from '@/components/ui';
-import { formatRelativeTime } from '@/lib/utils';
+import { RelativeTime } from '@/components/ui/RelativeTime';
 import type { ContentCard as ContentCardType } from '@/types';
 
 interface ContentCardProps {
@@ -31,10 +31,10 @@ export function ContentCard({ card, onSave, onClick }: ContentCardProps) {
           <Badge variant="content-type" contentType={card.type}>
             {card.type}
           </Badge>
-          <Badge>{formatRelativeTime(card.timestamp)}</Badge>
+          <Badge><RelativeTime date={card.timestamp} /></Badge>
         </div>
         {card.duration && (
-          <div className="absolute bottom-2 right-2 px-2 py-0.5 text-xs font-medium bg-black/70 text-white rounded">
+          <div className="absolute bottom-2 right-2 px-2 py-0.5 text-xs font-medium bg-black/60 text-white rounded">
             {card.duration}
           </div>
         )}

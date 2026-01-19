@@ -1,11 +1,41 @@
 import type { ContentCard, ContentType, SearchSuggestion } from '@/types';
 
-// Helper to generate random timestamps within the last 7 days
-const getRandomTimestamp = (): Date => {
-  const now = new Date();
-  const daysAgo = Math.random() * 7;
-  return new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
-};
+// Static timestamps - deterministic to avoid SSR/client hydration mismatch
+// Using fixed dates relative to Jan 19, 2026 (the "current" date in this prototype)
+const TIMESTAMPS = {
+  // Papers
+  'paper-1': new Date('2026-01-15T10:30:00Z'), // 4 days ago
+  'paper-2': new Date('2026-01-18T14:00:00Z'), // 1 day ago
+  'paper-3': new Date('2026-01-17T09:15:00Z'), // 2 days ago
+  'paper-4': new Date('2026-01-19T03:00:00Z'), // 16 hours ago
+  'paper-5': new Date('2026-01-14T18:45:00Z'), // 5 days ago
+  // Repos
+  'repo-1': new Date('2026-01-19T08:00:00Z'), // 11 hours ago
+  'repo-2': new Date('2026-01-16T22:30:00Z'), // 2.5 days ago
+  'repo-3': new Date('2026-01-18T11:00:00Z'), // 1.5 days ago
+  'repo-4': new Date('2026-01-13T15:20:00Z'), // 6 days ago
+  'repo-5': new Date('2026-01-17T20:00:00Z'), // 2 days ago
+  // Courses
+  'course-1': new Date('2026-01-12T10:00:00Z'), // 7 days ago
+  'course-2': new Date('2026-01-18T09:00:00Z'), // 1.5 days ago
+  'course-3': new Date('2026-01-16T14:30:00Z'), // 3 days ago
+  'course-4': new Date('2026-01-14T08:00:00Z'), // 5 days ago
+  // News
+  'news-1': new Date('2026-01-19T06:00:00Z'), // 13 hours ago
+  'news-2': new Date('2026-01-18T20:00:00Z'), // 23 hours ago
+  'news-3': new Date('2026-01-17T12:00:00Z'), // 2 days ago
+  'news-4': new Date('2026-01-16T08:00:00Z'), // 3 days ago
+  // Videos
+  'video-1': new Date('2026-01-15T16:00:00Z'), // 4 days ago
+  'video-2': new Date('2026-01-13T10:00:00Z'), // 6 days ago
+  'video-3': new Date('2026-01-18T15:00:00Z'), // 1 day ago
+  'video-4': new Date('2026-01-17T11:30:00Z'), // 2 days ago
+  // Tweets
+  'tweet-1': new Date('2026-01-19T02:00:00Z'), // 17 hours ago
+  'tweet-2': new Date('2026-01-18T08:00:00Z'), // 1.5 days ago
+  'tweet-3': new Date('2026-01-16T19:00:00Z'), // 3 days ago
+  'tweet-4': new Date('2026-01-15T13:00:00Z'), // 4 days ago
+} as const;
 
 export const mockContent: ContentCard[] = [
   // PAPERS
@@ -20,7 +50,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/paper-1/400/300',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['paper-1'],
     aiSummary: [
       'Proposes hybrid architecture combining dense attention with sparse MoE layers',
       'Achieves 2.3x throughput improvement while maintaining quality on language benchmarks',
@@ -45,7 +75,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/paper-2/400/350',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['paper-2'],
     aiSummary: [
       'Introduces RLAIF where AI provides feedback on its own outputs against a constitution',
       'Demonstrates significant reduction in harmful outputs without human labeling',
@@ -70,7 +100,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/paper-3/400/280',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['paper-3'],
     aiSummary: [
       'Combines chain-of-thought reasoning with action generation in unified prompts',
       'Agents interleave thinking steps with tool calls for more reliable execution',
@@ -95,7 +125,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/paper-4/400/320',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['paper-4'],
     aiSummary: [
       'Empirical analysis of compute-optimal training across 1000+ experiments',
       'Reveals new insights on data quality vs. quantity tradeoffs at scale',
@@ -120,7 +150,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/paper-5/400/290',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['paper-5'],
     aiSummary: [
       'Foundational RAG paper combining dense retrievers with seq2seq generation',
       'Outperforms pure parametric models on open-domain QA by 15 points',
@@ -147,7 +177,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/repo-1/400/250',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['repo-1'],
     aiSummary: [
       'Industry-standard library for transformer models with 130k+ GitHub stars',
       'Supports 200+ pretrained models including BERT, GPT, T5, and LLaMA variants',
@@ -172,7 +202,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/repo-2/400/280',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['repo-2'],
     aiSummary: [
       'Framework for building LLM-powered applications with chains and agents',
       'Integrates with 100+ vector stores, LLMs, and tools out of the box',
@@ -197,7 +227,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/repo-3/400/260',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['repo-3'],
     aiSummary: [
       'Official collection of examples and guides for OpenAI API usage',
       'Covers embeddings, fine-tuning, function calling, and vision APIs',
@@ -222,7 +252,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/repo-4/400/300',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['repo-4'],
     aiSummary: [
       'Multi-agent conversation framework for complex task automation',
       'Supports human-in-the-loop workflows and code execution sandboxes',
@@ -247,7 +277,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/repo-5/400/270',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['repo-5'],
     aiSummary: [
       'High-throughput LLM serving with PagedAttention memory management',
       'Up to 24x higher throughput than HuggingFace text-generation-inference',
@@ -274,7 +304,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/course-1/400/300',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['course-1'],
     duration: '3 months',
     aiSummary: [
       'Andrew Ng\'s foundational course covering neural networks from scratch',
@@ -300,7 +330,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/course-2/400/280',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['course-2'],
     duration: '6 hours',
     aiSummary: [
       'Hands-on course covering RAG, fine-tuning, and prompt optimization',
@@ -326,7 +356,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/course-3/400/260',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['course-3'],
     duration: '2 hours',
     aiSummary: [
       'Short course by Andrew Ng and Isa Fulford on ChatGPT API best practices',
@@ -352,7 +382,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/course-4/400/290',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['course-4'],
     duration: '10 weeks',
     aiSummary: [
       'Free comprehensive MLOps course with hands-on projects',
@@ -380,7 +410,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/news-1/400/300',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['news-1'],
     aiSummary: [
       'GPT-5 demonstrates PhD-level reasoning on math and science benchmarks',
       'New native multimodal architecture processes text, images, and audio jointly',
@@ -405,7 +435,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/news-2/400/280',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['news-2'],
     aiSummary: [
       'Funding led by Google and existing investors at $60B valuation',
       'Company reports 5x revenue growth driven by Claude Enterprise adoption',
@@ -430,7 +460,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/news-3/400/260',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['news-3'],
     aiSummary: [
       'Llama 4 405B achieves state-of-the-art results on reasoning and coding',
       'Available under permissive license for commercial use',
@@ -455,7 +485,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/news-4/400/300',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['news-4'],
     aiSummary: [
       'High-risk AI systems now require conformity assessments and audits',
       'Foundation model providers must publish training data summaries',
@@ -482,7 +512,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/video-1/400/225',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['video-1'],
     duration: '45:23',
     aiSummary: [
       'Common failure modes in RAG: chunking, embedding selection, retrieval',
@@ -508,7 +538,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/video-2/400/225',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['video-2'],
     duration: '1:56:20',
     aiSummary: [
       'Step-by-step implementation of GPT architecture in pure PyTorch',
@@ -534,7 +564,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/video-3/400/225',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['video-3'],
     duration: '32:15',
     aiSummary: [
       'Full walkthrough of QLoRA fine-tuning on custom dataset',
@@ -560,7 +590,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/video-4/400/225',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['video-4'],
     duration: '28:47',
     aiSummary: [
       'Clear breakdown of agent architectures: ReAct, Plan-and-Execute, LATS',
@@ -588,7 +618,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/tweet-1/400/400',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['tweet-1'],
     aiSummary: [
       'Chain-of-thought, self-consistency, and tree-of-thought compared',
       'Real examples showing 40% accuracy improvement on reasoning tasks',
@@ -613,7 +643,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/tweet-2/400/400',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['tweet-2'],
     aiSummary: [
       'Tiered model routing: fast model for simple tasks, GPT-4 for complex',
       'Semantic caching reduced repeat query costs by 60%',
@@ -638,7 +668,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/tweet-3/400/400',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['tweet-3'],
     aiSummary: [
       'Comprehensive benchmark comparison of Llama, Mistral, and Qwen families',
       'Licensing deep-dive: truly open vs. restricted commercial use',
@@ -663,7 +693,7 @@ export const mockContent: ContentCard[] = [
       verified: true,
     },
     imageUrl: 'https://picsum.photos/seed/tweet-4/400/400',
-    timestamp: getRandomTimestamp(),
+    timestamp: TIMESTAMPS['tweet-4'],
     aiSummary: [
       'Top 5 RAG failure modes with diagnostic techniques',
       'Reranking and query expansion fixes for recall issues',

@@ -16,18 +16,15 @@ export function Header() {
           <span className="text-lg font-semibold text-[var(--color-text-primary)]">Learn</span>
         </div>
 
-        {/* Search Bar */}
+        {/* Search Bar - Pinterest style pill */}
         <div className="flex-1 max-w-2xl mx-auto">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-muted)]" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-muted)]" />
             <input
               type="text"
-              placeholder="Search papers, repos, courses..."
-              className="w-full h-10 pl-10 pr-16 bg-[var(--color-bg-card)] border border-[var(--color-border-subtle)] rounded-[var(--radius-md)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-border-focus)] focus:ring-2 focus:ring-[var(--color-primary)]/20"
+              placeholder="Search"
+              className="w-full h-12 pl-12 pr-4 bg-[var(--color-search-bg)] rounded-full text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-border-focus)]"
             />
-            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs text-[var(--color-text-muted)] bg-[var(--color-bg-elevated)] rounded border border-[var(--color-border-subtle)]">
-              ⌘K
-            </kbd>
           </div>
         </div>
 

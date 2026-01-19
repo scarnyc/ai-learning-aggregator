@@ -66,10 +66,10 @@ export function Sidebar() {
                 <button
                   onClick={() => setActiveNav(item.id)}
                   className={cn(
-                    'w-full flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-md)] text-sm font-medium transition-colors',
+                    'w-full flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-md)] text-sm transition-colors',
                     isActive
-                      ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)] border-l-2 border-[var(--color-primary)] -ml-[2px] pl-[calc(0.75rem+2px)]'
-                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]'
+                      ? 'font-semibold text-[var(--color-text-primary)]'
+                      : 'font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]'
                   )}
                 >
                   <Icon className="w-5 h-5" />

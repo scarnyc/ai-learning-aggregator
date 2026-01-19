@@ -37,11 +37,11 @@ pnpm lint
 
 The design tokens are defined in README.md. Key values:
 
-### Colors (Dark Editorial Theme)
-- Primary: `#7C3AED` (purple - CTAs, active states)
-- Backgrounds: `#0F0F0F` (main), `#1A1A1A` (cards), `#262626` (elevated)
-- Text: `#FFFFFF` (primary), `#A3A3A3` (secondary), `#737373` (muted)
-- Accents: `#F97316` (coral), `#10B981` (green/XP), `#3B82F6` (blue/links)
+### Colors (Pinterest Light Theme)
+- Primary: `#E60023` (Pinterest red - CTAs, active states)
+- Backgrounds: `#FFFFFF` (main/cards), `#F5F5F5` (elevated), `#EFEFEF` (search)
+- Text: `#111111` (primary), `#5F5F5F` (secondary), `#767676` (muted)
+- Accents: `#F97316` (coral), `#17A34A` (green/XP), `#1877F2` (blue/links)
 
 ### Spacing
 Uses 8px base unit grid. Border radius: 6px (sm), 10px (md), 16px (lg).
@@ -88,7 +88,7 @@ The prototype implements these core user flows:
 
 | Phase | Focus | Status |
 |-------|-------|--------|
-| **Phase 1** | Foundation - Layout, components, dark theme | ✅ Complete |
+| **Phase 1** | Foundation - Layout, components, light theme (Pinterest-style) | ✅ Complete |
 | **Phase 2** | Cards & Feed - Hover states, filters, tabs, loading | ⬜ Not Started |
 | **Phase 3** | Interactions - Search, save modal, detail modal, AI panel | ⬜ Not Started |
 | **Phase 4** | Gamification - Streak/XP, onboarding, responsive | ⬜ Not Started |
@@ -120,7 +120,7 @@ The prototype implements these core user flows:
 
 **Feed Controls**
 - [ ] Category pills render: Papers, Repos, Courses, News, Video, All
-- [ ] Active pill: filled purple background
+- [ ] Active pill: filled Pinterest red background
 - [ ] Pills filter displayed cards (client-side filter)
 - [ ] Tabs render: Daily Picks, For You, Following, Collections
 - [ ] Active tab: underline + bold styling
@@ -146,7 +146,7 @@ The prototype implements these core user flows:
 
 **Search**
 - [ ] Search bar spans full width of header
-- [ ] Focus state: purple border glow
+- [ ] Focus state: Pinterest red border glow
 - [ ] ⌘K keyboard shortcut opens/focuses search
 - [ ] Autocomplete dropdown appears on focus/type
 - [ ] 6-8 trending searches with thumbnails (40px)
