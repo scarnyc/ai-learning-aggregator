@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { Bookmark, MessageCircle, ExternalLink, Bot } from 'lucide-react';
+import { Bookmark, MessageCircle, ExternalLink } from 'lucide-react';
 import { Badge, IconButton } from '@/components/ui';
 import { RelativeTime } from '@/components/ui/RelativeTime';
 import type { ContentCard as ContentCardType } from '@/types';
@@ -57,22 +57,6 @@ export function ContentCard({ card, onSave, onClick }: ContentCardProps) {
           <span className="text-sm text-[var(--color-text-secondary)]">
             {card.source.name}
           </span>
-        </div>
-
-        {/* AI Summary */}
-        <div className="border-t border-[var(--color-border-subtle)] pt-3 mb-3">
-          <div className="flex items-center gap-1.5 mb-2">
-            <Bot className="w-4 h-4 text-[var(--color-primary)]" />
-            <span className="text-xs font-medium text-[var(--color-text-muted)]">AI Summary</span>
-          </div>
-          <ul className="space-y-1">
-            {card.aiSummary.slice(0, 3).map((point, i) => (
-              <li key={i} className="text-sm text-[var(--color-text-secondary)] flex gap-2">
-                <span className="text-[var(--color-text-muted)]">•</span>
-                <span className="line-clamp-1">{point}</span>
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Actions */}
