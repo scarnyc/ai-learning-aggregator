@@ -13,7 +13,7 @@ export function PageLayout({ children }: PageLayoutProps) {
       <Header />
       <Sidebar />
       <main className="pl-20 pt-16">
-        <div className="p-6">
+        <div className="px-6 pb-6">
           {children}
         </div>
       </main>
