@@ -11,7 +11,7 @@ export function Header() {
         {/* Logo */}
         <div className="flex items-center gap-0.5 flex-shrink-0">
           <span className="text-lg font-semibold text-[var(--color-text-primary)]">Learn</span>
-          <div className="w-8 h-8 rounded-full bg-[var(--color-primary)] flex items-center justify-center">
+          <div className="w-7 h-7 rounded-full bg-[var(--color-primary)] flex items-center justify-center">
             <span className="text-white font-bold text-sm">AI</span>
           </div>
         </div>
