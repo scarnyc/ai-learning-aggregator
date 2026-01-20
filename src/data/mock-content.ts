@@ -49,7 +49,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://arxiv.org',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/paper-1/400/300',
+    imageUrl: '/images/generated/paper-attention-moe.png',
     timestamp: TIMESTAMPS['paper-1'],
     aiSummary: [
       'Proposes hybrid architecture combining dense attention with sparse MoE layers',
@@ -74,7 +74,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://arxiv.org',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/paper-2/400/350',
+    imageUrl: '/images/generated/paper-constitutional-ai.png',
     timestamp: TIMESTAMPS['paper-2'],
     aiSummary: [
       'Introduces RLAIF where AI provides feedback on its own outputs against a constitution',
@@ -99,7 +99,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://arxiv.org',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/paper-3/400/280',
+    imageUrl: '/images/generated/paper-react-reasoning.png',
     timestamp: TIMESTAMPS['paper-3'],
     aiSummary: [
       'Combines chain-of-thought reasoning with action generation in unified prompts',
@@ -124,7 +124,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://arxiv.org',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/paper-4/400/320',
+    imageUrl: '/images/generated/paper-scaling-laws.png',
     timestamp: TIMESTAMPS['paper-4'],
     aiSummary: [
       'Empirical analysis of compute-optimal training across 1000+ experiments',
@@ -149,7 +149,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://arxiv.org',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/paper-5/400/290',
+    imageUrl: '/images/generated/paper-rag-retrieval.png',
     timestamp: TIMESTAMPS['paper-5'],
     aiSummary: [
       'Foundational RAG paper combining dense retrievers with seq2seq generation',
@@ -176,7 +176,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://github.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/repo-1/400/250',
+    imageUrl: 'https://opengraph.githubassets.com/1/huggingface/transformers',
     timestamp: TIMESTAMPS['repo-1'],
     aiSummary: [
       'Industry-standard library for transformer models with 130k+ GitHub stars',
@@ -201,7 +201,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://github.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/repo-2/400/280',
+    imageUrl: 'https://opengraph.githubassets.com/1/langchain-ai/langchain',
     timestamp: TIMESTAMPS['repo-2'],
     aiSummary: [
       'Framework for building LLM-powered applications with chains and agents',
@@ -226,7 +226,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://github.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/repo-3/400/260',
+    imageUrl: 'https://opengraph.githubassets.com/1/openai/openai-cookbook',
     timestamp: TIMESTAMPS['repo-3'],
     aiSummary: [
       'Official collection of examples and guides for OpenAI API usage',
@@ -251,7 +251,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://github.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/repo-4/400/300',
+    imageUrl: 'https://opengraph.githubassets.com/1/microsoft/autogen',
     timestamp: TIMESTAMPS['repo-4'],
     aiSummary: [
       'Multi-agent conversation framework for complex task automation',
@@ -276,7 +276,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://github.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/repo-5/400/270',
+    imageUrl: 'https://opengraph.githubassets.com/1/vllm-project/vllm',
     timestamp: TIMESTAMPS['repo-5'],
     aiSummary: [
       'High-throughput LLM serving with PagedAttention memory management',
@@ -303,7 +303,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://coursera.org',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/course-1/400/300',
+    imageUrl: 'https://home-wordpress.deeplearning.ai/wp-content/uploads/2020/12/DeepLearningAI_Banner_Main_1200x628_B.png',
     timestamp: TIMESTAMPS['course-1'],
     duration: '3 months',
     aiSummary: [
@@ -325,11 +325,11 @@ export const mockContent: ContentCard[] = [
     title: 'LLM Engineering: From Prototype to Production',
     source: {
       name: 'DataCamp',
-      favicon: 'https://www.datacamp.com/favicon.ico',
+      favicon: 'https://avatars.githubusercontent.com/u/6276968?s=200&v=4',
       url: 'https://datacamp.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/course-2/400/280',
+    imageUrl: '/images/generated/course-llm-engineering.png',
     timestamp: TIMESTAMPS['course-2'],
     duration: '6 hours',
     aiSummary: [
@@ -355,7 +355,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://deeplearning.ai',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/course-3/400/260',
+    imageUrl: 'https://home-wordpress.deeplearning.ai/wp-content/uploads/2023/04/DLAI-OAI-Image-Preview.png',
     timestamp: TIMESTAMPS['course-3'],
     duration: '2 hours',
     aiSummary: [
@@ -381,7 +381,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://datatalks.club',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/course-4/400/290',
+    imageUrl: 'https://github.com/DataTalksClub/mlops-zoomcamp/raw/main/images/banner-2025.jpg',
     timestamp: TIMESTAMPS['course-4'],
     duration: '10 weeks',
     aiSummary: [
@@ -409,7 +409,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://theverge.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/news-1/400/300',
+    imageUrl: 'https://techcrunch.com/wp-content/uploads/2025/05/GettyImages-2213399157.jpg',
     timestamp: TIMESTAMPS['news-1'],
     aiSummary: [
       'GPT-5 demonstrates PhD-level reasoning on math and science benchmarks',
@@ -430,11 +430,11 @@ export const mockContent: ContentCard[] = [
     title: 'Anthropic Raises $2B Series D as Enterprise AI Demand Surges',
     source: {
       name: 'TechCrunch',
-      favicon: 'https://techcrunch.com/favicon.ico',
+      favicon: 'https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png',
       url: 'https://techcrunch.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/news-2/400/280',
+    imageUrl: 'https://techcrunch.com/wp-content/uploads/2025/09/Screenshot-2025-09-02-at-12.22.37PM.png',
     timestamp: TIMESTAMPS['news-2'],
     aiSummary: [
       'Funding led by Google and existing investors at $60B valuation',
@@ -459,7 +459,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://arstechnica.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/news-3/400/260',
+    imageUrl: 'https://techcrunch.com/wp-content/uploads/2025/01/GettyImages-2173579488.jpg',
     timestamp: TIMESTAMPS['news-3'],
     aiSummary: [
       'Llama 4 405B achieves state-of-the-art results on reasoning and coding',
@@ -480,11 +480,11 @@ export const mockContent: ContentCard[] = [
     title: 'EU AI Act Enforcement Begins: What Companies Need to Know',
     source: {
       name: 'MIT Tech Review',
-      favicon: 'https://www.technologyreview.com/favicon.ico',
+      favicon: '/images/favicons/mit-tech-review.svg',
       url: 'https://technologyreview.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/news-4/400/300',
+    imageUrl: 'https://techcrunch.com/wp-content/uploads/2020/06/getty-facial-face-recognition.jpg',
     timestamp: TIMESTAMPS['news-4'],
     aiSummary: [
       'High-risk AI systems now require conformity assessments and audits',
@@ -511,7 +511,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://youtube.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/video-1/400/225',
+    imageUrl: 'https://img.youtube.com/vi/sVcwVQRHIc8/maxresdefault.jpg',
     timestamp: TIMESTAMPS['video-1'],
     duration: '45:23',
     aiSummary: [
@@ -537,7 +537,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://youtube.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/video-2/400/225',
+    imageUrl: 'https://img.youtube.com/vi/kCc8FmEb1nY/maxresdefault.jpg',
     timestamp: TIMESTAMPS['video-2'],
     duration: '1:56:20',
     aiSummary: [
@@ -563,7 +563,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://youtube.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/video-3/400/225',
+    imageUrl: 'https://img.youtube.com/vi/pCX_3p40Efc/maxresdefault.jpg',
     timestamp: TIMESTAMPS['video-3'],
     duration: '32:15',
     aiSummary: [
@@ -589,7 +589,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://youtube.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/video-4/400/225',
+    imageUrl: 'https://img.youtube.com/vi/lvQ96Ssesfk/maxresdefault.jpg',
     timestamp: TIMESTAMPS['video-4'],
     duration: '28:47',
     aiSummary: [
@@ -617,7 +617,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://x.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/tweet-1/400/400',
+    imageUrl: '/images/generated/tweet-prompt-engineering.png',
     timestamp: TIMESTAMPS['tweet-1'],
     aiSummary: [
       'Chain-of-thought, self-consistency, and tree-of-thought compared',
@@ -642,7 +642,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://x.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/tweet-2/400/400',
+    imageUrl: '/images/generated/tweet-cost-optimization.png',
     timestamp: TIMESTAMPS['tweet-2'],
     aiSummary: [
       'Tiered model routing: fast model for simple tasks, GPT-4 for complex',
@@ -667,7 +667,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://x.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/tweet-3/400/400',
+    imageUrl: '/images/generated/tweet-open-source-llms.png',
     timestamp: TIMESTAMPS['tweet-3'],
     aiSummary: [
       'Comprehensive benchmark comparison of Llama, Mistral, and Qwen families',
@@ -692,7 +692,7 @@ export const mockContent: ContentCard[] = [
       url: 'https://x.com',
       verified: true,
     },
-    imageUrl: 'https://picsum.photos/seed/tweet-4/400/400',
+    imageUrl: '/images/generated/tweet-rag-debugging.png',
     timestamp: TIMESTAMPS['tweet-4'],
     aiSummary: [
       'Top 5 RAG failure modes with diagnostic techniques',
