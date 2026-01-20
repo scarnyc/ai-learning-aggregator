@@ -2,8 +2,7 @@
 
 import { motion } from 'motion/react';
 import { Bookmark, MessageCircle, ExternalLink } from 'lucide-react';
-import { Badge, IconButton } from '@/components/ui';
-import { RelativeTime } from '@/components/ui/RelativeTime';
+import { IconButton } from '@/components/ui';
 import type { ContentCard as ContentCardType } from '@/types';
 
 interface ContentCardProps {
@@ -27,12 +26,6 @@ export function ContentCard({ card, onSave, onClick }: ContentCardProps) {
           alt={card.title}
           className="w-full h-full object-cover"
         />
-        <div className="absolute top-3 left-3 flex items-center gap-2">
-          <Badge variant="content-type" contentType={card.type}>
-            {card.type}
-          </Badge>
-          <Badge><RelativeTime date={card.timestamp} /></Badge>
-        </div>
         {card.duration && (
           <div className="absolute bottom-2 right-2 px-2 py-0.5 text-xs font-medium bg-black/60 text-white rounded">
             {card.duration}
