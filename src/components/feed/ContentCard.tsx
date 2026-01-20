@@ -82,11 +82,6 @@ export function ContentCard({ card, onSave, onClick }: ContentCardProps) {
               <ExternalLink className="w-4 h-4" />
             </IconButton>
           </div>
-
-          {/* XP Badge */}
-          <Badge className="bg-[var(--color-accent-green)]/20 text-[var(--color-accent-green)]">
-            +{card.xpReward} XP
-          </Badge>
         </div>
       </div>
     </motion.article>

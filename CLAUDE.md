@@ -61,7 +61,7 @@ The prototype implements these core user flows:
 
 | Component | Description |
 |-----------|-------------|
-| ContentCard | Variable-height card with image, title, source, AI summary, actions |
+| ContentCard | Variable-height card with image, title, source, actions (XP badges removed) |
 | MasonryGrid | Pinterest-style variable-height grid layout |
 | SearchBar | Full-width with visual autocomplete dropdown |
 | SaveModal | Board picker with create new board option |
@@ -115,9 +115,7 @@ The sidebar uses a Pinterest-inspired icon-only design:
 | Phase | Focus | Status |
 |-------|-------|--------|
 | **Phase 1** | Foundation - Layout, components, light theme (Pinterest-style) | ✅ Complete |
-| **Phase 2** | Cards & Feed - Hover states, filters, tabs, loading | ⬜ Not Started |
-| **Phase 3** | Interactions - Search, save modal, detail modal, AI panel | ⬜ Not Started |
-| **Phase 4** | Gamification - Streak/XP, onboarding, responsive | ⬜ Not Started |
+
 
 ### Phase 1 Completed Items
 - [x] Next.js 15 scaffolded with TypeScript, Tailwind, App Router
@@ -129,150 +127,7 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - [x] Layout: Header, Sidebar (main nav only), PageLayout
 - [x] Feed: MasonryGrid, ContentCard with hover animations
 - [x] Main page assembled with working feed
-
-### Phase 2 Acceptance Criteria
-
-**Card Enhancements**
-- [ ] AI Summary section shows 3 bullet points
-- [ ] Action bar visible: Save (bookmark), Comments (count), External link
-- [ ] "+15 XP" badge displays on cards
-- [ ] Video cards show duration overlay (e.g., "12:34")
-- [ ] Saved state: filled bookmark icon, subtle glow
-
-**Interactions**
-- [ ] Hover: card scales to 1.02 with elevated shadow
-- [ ] Hover transition: smooth 0.2s ease-out
-- [ ] Save button: pulse animation on click
-
-**Feed Controls**
-- [ ] Category pills render: Papers, Repos, Courses, News, Video, All
-- [ ] Active pill: filled Pinterest red background
-- [ ] Pills filter displayed cards (client-side filter)
-- [ ] Tabs render: Daily Picks, For You, Following, Collections
-- [ ] Active tab: underline + bold styling
-
-**Loading States**
-- [ ] Skeleton cards match real card dimensions
-- [ ] Pulse animation on skeletons
-- [ ] Infinite scroll: more cards load on scroll to bottom
-- [ ] Loading indicator visible during fetch
-
-#### Phase 2 Validation
-1. `pnpm build && pnpm lint`
-2. `/webapp-testing` + Claude Chrome Extension:
-   - Screenshot: Card hover state (verify 1.02 scale + shadow)
-   - Screenshot: Each category pill active state
-   - Screenshot: Tab switching transitions
-   - Screenshot: Skeleton loading state
-   - Playwright: Click interactions filter/switch content correctly
-
----
-
-### Phase 3 Acceptance Criteria
-
-**Search**
-- [ ] Search bar spans full width of header
-- [ ] Focus state: Pinterest red border glow
-- [ ] ⌘K keyboard shortcut opens/focuses search
-- [ ] Autocomplete dropdown appears on focus/type
-- [ ] 6-8 trending searches with thumbnails (40px)
-- [ ] Category pills in dropdown
-- [ ] Keyboard nav: ↑/↓ arrows, Enter selects, Escape closes
-- [ ] Search filters displayed cards
-
-**Save Modal**
-- [ ] Opens when save button clicked on any card
-- [ ] Modal has backdrop blur overlay
-- [ ] Board search input at top
-- [ ] "Create New Board" button visible
-- [ ] 4-6 boards displayed with thumbnails and item counts
-- [ ] "Suggested Boards" section based on card topics
-- [ ] Click board = save + close modal + success feedback
-- [ ] Close on backdrop click or X button
-
-**Detail Modal**
-- [ ] Opens when card clicked (not save button)
-- [ ] Split-panel: image/content left, details right
-- [ ] Right panel: title, source, category badge, AI summary
-- [ ] Save and Share buttons at bottom
-- [ ] Related content section (placeholder)
-- [ ] Close on backdrop click, X button, or Escape key
-
-**AI Explanation Panel**
-- [ ] Located in detail modal right panel
-- [ ] "Explain This" section header
-- [ ] Input: "Ask AI about this content..."
-- [ ] 3-4 pre-populated question chips (clickable)
-- [ ] Mock AI response displays on question click
-- [ ] Response structured: What | Why | How sections
-- [ ] Yes/No feedback buttons below response
-
-**State Management**
-- [ ] Modal context provider wraps app
-- [ ] `useModal` hook controls open/close/data
-- [ ] Only one modal open at a time
-
-#### Phase 3 Validation
-1. `pnpm build && pnpm lint`
-2. `/webapp-testing` + Claude Chrome Extension:
-   - Screenshot: Search bar focus state with purple glow
-   - Screenshot: Autocomplete dropdown with thumbnails
-   - Screenshot: Save modal with board grid
-   - Screenshot: Detail modal split-panel layout
-   - Screenshot: AI panel with question chips + mock response
-   - Playwright: ⌘K shortcut, keyboard nav, modal open/close flows
-
----
-
-### Phase 4 Acceptance Criteria
-
-**Gamification**
-- [ ] Streak counter: 🔥 + day count in header
-- [ ] Streak tooltip: "Keep your streak going!"
-- [ ] Milestone styling at 7, 30, 100 days (different glow/badge)
-- [ ] XP/gems display: 💎 + count with tooltip
-- [ ] XP award animation: "+10 XP" floats up and fades (1s)
-- [ ] Daily goal: progress bar showing "3/5 reads today"
-- [ ] Goal completion: celebration animation + "+25 XP bonus"
-
-**Onboarding Wizard**
-- [ ] `/onboarding` route renders wizard
-- [ ] Progress indicator shows current step (1/4, 2/4, etc.)
-- [ ] Step 1 - Goal: 3 selectable cards (Learn AI, Career Growth, Stay Current)
-- [ ] Step 2 - Experience: 3 selectable cards (Beginner, Intermediate, Advanced)
-- [ ] Step 3 - Topics: 12 topic chips, select 3+ required, counter shows selection
-- [ ] Step 4 - First Content: personalized card preview + "+10 XP" teaser
-- [ ] Back/Continue navigation between steps
-- [ ] Skip option visible
-- [ ] Completion redirects to main feed
-
-**Responsive Design**
-- [ ] Mobile (<640px): 1 column grid, hamburger menu, bottom tab bar
-- [ ] Tablet (640-768px): 2 columns
-- [ ] Tablet (768-1024px): 3 columns, collapsible sidebar
-- [ ] Desktop (1024-1280px): 4 columns
-- [ ] Large desktop (>1280px): 5 columns, full sidebar
-- [ ] Touch targets: minimum 44px
-- [ ] No horizontal scroll at any breakpoint
-
-**Final Polish**
-- [ ] All interactive elements have visible focus states
-- [ ] Transitions smooth (no jank)
-- [ ] Error state placeholders for failed image loads
-- [ ] Browser tab title: "AI Learning Aggregator"
-- [ ] Favicon configured
-- [ ] Console free of errors/warnings
-
-#### Phase 4 Validation
-1. `pnpm build && pnpm lint`
-2. `/webapp-testing` + Claude Chrome Extension:
-   - Screenshot: Streak counter with milestone styling (7/30/100 days)
-   - Screenshot: XP float-up animation captured mid-flight
-   - Screenshot: Daily goal progress bar + completion celebration
-   - Screenshot: Each onboarding wizard step (4 total)
-   - Screenshot: Grid layout at each breakpoint (mobile → desktop)
-   - Playwright: Onboarding flow completion, XP trigger events
-
+- [x] XP badges removed from ContentCard (gamification deferred to Phase 4)
 ---
 
 ## Anti-Patterns to Avoid
