@@ -9,11 +9,11 @@ export function Header() {
     <header className="sticky top-0 z-50 h-16 bg-[var(--color-bg-primary)] border-b border-[var(--color-border-subtle)]">
       <div className="h-full px-6 flex items-center gap-6">
         {/* Logo */}
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center justify-center">
+        <div className="flex items-center gap-0.5 flex-shrink-0">
+          <span className="text-lg font-semibold text-[var(--color-text-primary)]">Learn</span>
+          <div className="w-8 h-8 rounded-full bg-[var(--color-primary)] flex items-center justify-center">
             <span className="text-white font-bold text-sm">AI</span>
           </div>
-          <span className="text-lg font-semibold text-[var(--color-text-primary)]">Learn</span>
         </div>
 
         {/* Search Bar - Pinterest style pill */}
