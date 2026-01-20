@@ -300,6 +300,7 @@ The sidebar uses a Pinterest-inspired icon-only design:
 | `context7` | (auto via MCP) | Up-to-date library documentation |
 | `hookify` | `/hookify`, `/hookify:help`, `/hookify:list`, `/hookify:configure`, `/writing-rules` | Create hooks to prevent unwanted behaviors |
 | `typescript-lsp` | (auto) | TypeScript language server diagnostics |
+| `python-lsp` | (auto) | Python language server diagnostics |
 | `code-simplifier` | TBD | Code simplification and refactoring |
 | `explanatory-output` | (auto) | Claude explains reasoning before tool calls |
 
