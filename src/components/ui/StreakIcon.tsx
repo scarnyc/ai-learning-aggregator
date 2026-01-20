@@ -30,20 +30,27 @@ export function StreakIcon({ size = 28, className = '' }: StreakIconProps) {
       {/* Dark red-brown circular background */}
       <circle cx="16" cy="16" r="16" fill="#CE3C25" />
 
-      {/* Main flame shape - larger, playful, rounded */}
+      {/* Main flame shape - thick, chunky Duolingo style */}
       <path
-        d="M16 4C16 4 10 10 10 17C10 19.5 11 21.5 12.5 23C11 21 11 18 13.5 15C13.5 15 13.5 20 16 23C18.5 20 18.5 15 18.5 15C21 18 21 21 19.5 23C21 21.5 22 19.5 22 17C22 10 16 4 16 4Z"
+        d="M16 5C16 5 9 11 9 18C9 22 11.5 25 16 25C20.5 25 23 22 23 18C23 11 16 5 16 5ZM16 7C16 7 21 12 21 18C21 20.5 19.5 23 16 23C12.5 23 11 20.5 11 18C11 12 16 7 16 7Z"
         fill="url(#flameGradient)"
+        fillRule="evenodd"
       />
 
-      {/* Inner flame for depth */}
+      {/* Inner orange flame */}
       <path
-        d="M16 9C16 9 13 13 13 18C13 19.5 13.5 20.8 14.3 21.8C13.5 20 13.8 18 15 15.5C15 15.5 15 19.5 16 22C17 19.5 17 15.5 17 15.5C18.2 18 18.5 20 17.7 21.8C18.5 20.8 19 19.5 19 18C19 13 16 9 16 9Z"
-        fill="url(#flameInner)"
+        d="M16 10C16 10 12 14 12 18C12 20.5 13.5 22 16 22C18.5 22 20 20.5 20 18C20 14 16 10 16 10Z"
+        fill="#FF9600"
+      />
+
+      {/* Yellow core */}
+      <path
+        d="M16 13C16 13 13.5 16 13.5 19C13.5 20.5 14.5 21.5 16 21.5C17.5 21.5 18.5 20.5 18.5 19C18.5 16 16 13 16 13Z"
+        fill="#FFC800"
       />
 
       {/* Bright center highlight */}
-      <ellipse cx="16" cy="19" rx="2" ry="3" fill="#FFDE00" opacity="0.8" />
+      <ellipse cx="16" cy="19" rx="1.5" ry="2" fill="#FFDE00" />
     </svg>
   );
 }
