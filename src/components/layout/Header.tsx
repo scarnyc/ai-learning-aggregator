@@ -33,13 +33,13 @@ export function Header() {
           {/* Streak */}
           <div className="flex items-center gap-1 text-sm" title="Current streak">
             <StreakIcon size={24} />
-            <span className="font-semibold text-[var(--color-streak-text)]">{mockUser.stats.streak}</span>
+            <span className="font-bold text-[var(--color-streak-text)]">{mockUser.stats.streak}</span>
           </div>
 
           {/* Gems/XP */}
           <div className="flex items-center gap-1 text-sm" title="Total XP">
             <GemIcon size={24} />
-            <span className="font-semibold text-[var(--color-gem-text)]">{mockUser.stats.gems}</span>
+            <span className="font-bold text-[var(--color-gem-text)]">{mockUser.stats.gems}</span>
           </div>
 
           {/* Avatar */}
