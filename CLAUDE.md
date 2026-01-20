@@ -66,8 +66,34 @@ The prototype implements these core user flows:
 | SearchBar | Full-width with visual autocomplete dropdown |
 | SaveModal | Board picker with create new board option |
 | DetailModal | Split-panel with content + AI explanation |
-| Sidebar | Left navigation with main nav items |
+| Sidebar | Icon-only left nav (80px) with hover tooltips |
 | Header | Logo, search, streak counter, XP, user avatar |
+
+### Sidebar Implementation
+
+The sidebar uses a Pinterest-inspired icon-only design:
+
+| Property | Value |
+|----------|-------|
+| Width | 80px (`w-20`) |
+| Position | Fixed left, below header (`top-16`) |
+| Z-index | `z-40` (ensures tooltips appear above content cards) |
+
+**Navigation Items:**
+- Home (House icon)
+- Explore (Compass icon) - renamed from "Trending"
+- Collections (Bookmark icon)
+- My Learning (GraduationCap icon)
+
+**Tooltip Behavior:**
+- Hidden by default, appears on hover via `group-hover:opacity-100`
+- Dark background (`--color-text-primary`) with white text
+- Positioned to the right of icons (`left-full ml-3`)
+- 200ms fade transition
+
+**Key CSS classes on `<aside>`:**
+- `overflow-visible` - allows tooltips to render outside sidebar bounds
+- `z-40` - elevates stacking context above main content
 
 ## Reference Materials
 

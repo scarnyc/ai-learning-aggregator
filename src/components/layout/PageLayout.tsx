@@ -12,7 +12,7 @@ export function PageLayout({ children }: PageLayoutProps) {
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
       <Header />
       <Sidebar />
-      <main className="pl-64 pt-16">
+      <main className="pl-20 pt-16">
         <div className="p-6">
           {children}
         </div>
