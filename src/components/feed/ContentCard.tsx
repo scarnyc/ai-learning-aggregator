@@ -68,7 +68,7 @@ export function ContentCard({ card, onSave, onClick }: ContentCardProps) {
             <IconButton size="sm" onClick={(e) => e.stopPropagation()}>
               <MessageCircle className="w-4 h-4" />
             </IconButton>
-            <span className="text-xs text-[var(--color-text-muted)] ml-1">
+            <span className="text-xs text-[var(--color-text-muted)] -ml-1">
               {card.commentCount}
             </span>
             <IconButton size="sm" onClick={(e) => e.stopPropagation()}>
