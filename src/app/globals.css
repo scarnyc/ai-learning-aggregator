@@ -26,6 +26,10 @@
   --color-border-subtle: #EFEFEF;
   --color-border-focus: #E60023;
 
+  /* Gamification - Duolingo-inspired */
+  --color-streak-text: #FF9600;
+  --color-gem-text: #1CB0F6;
+
   /* Border Radius */
   --radius-sm: 6px;
   --radius-md: 10px;

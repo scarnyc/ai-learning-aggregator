@@ -1,7 +1,7 @@
 'use client';
 
 import { Search } from 'lucide-react';
-import { Avatar } from '@/components/ui';
+import { Avatar, StreakIcon, GemIcon } from '@/components/ui';
 import { mockUser } from '@/data/mock-user';
 
 export function Header() {
@@ -31,15 +31,15 @@ export function Header() {
         {/* Right section: Gamification + Avatar */}
         <div className="flex items-center gap-4 flex-shrink-0">
           {/* Streak */}
-          <div className="flex items-center gap-1.5 text-sm" title="Current streak">
-            <span>🔥</span>
-            <span className="font-medium text-[var(--color-text-primary)]">{mockUser.stats.streak}</span>
+          <div className="flex items-center gap-1 text-sm" title="Current streak">
+            <StreakIcon size={24} />
+            <span className="font-semibold text-[var(--color-streak-text)]">{mockUser.stats.streak}</span>
           </div>
 
           {/* Gems/XP */}
-          <div className="flex items-center gap-1.5 text-sm" title="Total XP">
-            <span>💎</span>
-            <span className="font-medium text-[var(--color-accent-green)]">{mockUser.stats.gems}</span>
+          <div className="flex items-center gap-1 text-sm" title="Total XP">
+            <GemIcon size={24} />
+            <span className="font-semibold text-[var(--color-gem-text)]">{mockUser.stats.gems}</span>
           </div>
 
           {/* Avatar */}
