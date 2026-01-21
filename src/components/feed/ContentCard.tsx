@@ -17,7 +17,7 @@ function BookmarkIcon({ className, filled }: IconProps) {
         d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"
         fill={filled ? 'currentColor' : 'none'}
         stroke="currentColor"
-        strokeWidth={3}
+        strokeWidth={2.8}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -32,7 +32,7 @@ function CommentIcon({ className }: IconProps) {
         d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"
         fill="none"
         stroke="currentColor"
-        strokeWidth={3}
+        strokeWidth={2.8}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -47,7 +47,7 @@ function ExternalLinkIcon({ className }: IconProps) {
         d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"
         fill="none"
         stroke="currentColor"
-        strokeWidth={3}
+        strokeWidth={2.8}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -55,7 +55,7 @@ function ExternalLinkIcon({ className }: IconProps) {
         points="15 3 21 3 21 9"
         fill="none"
         stroke="currentColor"
-        strokeWidth={3}
+        strokeWidth={2.8}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -65,7 +65,7 @@ function ExternalLinkIcon({ className }: IconProps) {
         x2="21"
         y2="3"
         stroke="currentColor"
-        strokeWidth={3}
+        strokeWidth={2.8}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
