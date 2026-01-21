@@ -23,7 +23,6 @@ const TIMESTAMPS = {
   // News
   'news-1': new Date('2026-01-19T06:00:00Z'), // 13 hours ago
   'news-2': new Date('2026-01-18T20:00:00Z'), // 23 hours ago
-  'news-3': new Date('2026-01-17T12:00:00Z'), // 2 days ago
   'news-4': new Date('2026-01-16T08:00:00Z'), // 3 days ago
   // Videos
   'video-1': new Date('2026-01-15T16:00:00Z'), // 4 days ago
@@ -448,31 +447,6 @@ const mockContentUnshuffled: ContentCard[] = [
     isRead: true,
     topics: ['industry-news', 'ethics-safety'],
     externalUrl: 'https://techcrunch.com/2025/1/13/anthropic-series-d',
-  },
-  {
-    id: 'news-3',
-    type: 'NEWS',
-    title: 'Meta Open-Sources Llama 4: Competitive with GPT-4 on All Benchmarks',
-    source: {
-      name: 'Ars Technica',
-      favicon: 'https://arstechnica.com/favicon.ico',
-      url: 'https://arstechnica.com',
-      verified: true,
-    },
-    imageUrl: 'https://techcrunch.com/wp-content/uploads/2025/01/GettyImages-2173579488.jpg',
-    timestamp: TIMESTAMPS['news-3'],
-    aiSummary: [
-      'Llama 4 405B achieves state-of-the-art results on reasoning and coding',
-      'Available under permissive license for commercial use',
-      'Includes new mixture-of-experts variants for efficient deployment',
-    ],
-    xpReward: 12,
-    saveCount: 5678,
-    commentCount: 7,
-    isSaved: true,
-    isRead: false,
-    topics: ['llms', 'industry-news'],
-    externalUrl: 'https://arstechnica.com/2025/1/12/meta-llama-4-release',
   },
   {
     id: 'news-4',
