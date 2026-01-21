@@ -27,7 +27,7 @@ export default function Home() {
       {/* Feed Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
-          Picks For You
+          Picks for you
         </h1>
         <p className="text-sm text-[var(--color-text-secondary)] mt-1">
           The latest dose of AI, curated just for you.

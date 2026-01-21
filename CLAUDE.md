@@ -50,7 +50,7 @@ Uses 8px base unit grid. Border radius: 6px (sm), 10px (md), 16px (lg).
 
 | Route | Page | Description |
 |-------|------|-------------|
-| `/` | Home | Main feed with MasonryGrid, "Picks For You" header |
+| `/` | Home | Main feed with MasonryGrid, "Picks for you" header |
 | `/collections` | Collections | Saved items (isSaved: true), single-row grid, max 5 items |
 | `/explore` | Explore | (placeholder - not yet implemented) |
 
