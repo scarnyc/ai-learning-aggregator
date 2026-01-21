@@ -507,7 +507,7 @@ export const mockContent: ContentCard[] = [
     title: 'Building Production RAG Systems: Lessons from 1000 Deployments',
     source: {
       name: 'YouTube',
-      favicon: 'https://www.youtube.com/favicon.ico',
+      favicon: 'https://www.gstatic.com/youtube/img/branding/favicon/favicon_144x144.png',
       url: 'https://youtube.com',
       verified: true,
     },
@@ -533,7 +533,7 @@ export const mockContent: ContentCard[] = [
     title: 'Andrej Karpathy: Let\'s Build GPT from Scratch',
     source: {
       name: 'YouTube',
-      favicon: 'https://www.youtube.com/favicon.ico',
+      favicon: 'https://www.gstatic.com/youtube/img/branding/favicon/favicon_144x144.png',
       url: 'https://youtube.com',
       verified: true,
     },
@@ -559,7 +559,7 @@ export const mockContent: ContentCard[] = [
     title: 'Fine-tuning Llama 3 with QLoRA: Complete Tutorial',
     source: {
       name: 'YouTube',
-      favicon: 'https://www.youtube.com/favicon.ico',
+      favicon: 'https://www.gstatic.com/youtube/img/branding/favicon/favicon_144x144.png',
       url: 'https://youtube.com',
       verified: true,
     },
@@ -585,7 +585,7 @@ export const mockContent: ContentCard[] = [
     title: 'AI Agents Explained: From ReAct to AutoGPT',
     source: {
       name: 'YouTube',
-      favicon: 'https://www.youtube.com/favicon.ico',
+      favicon: 'https://www.gstatic.com/youtube/img/branding/favicon/favicon_144x144.png',
       url: 'https://youtube.com',
       verified: true,
     },
