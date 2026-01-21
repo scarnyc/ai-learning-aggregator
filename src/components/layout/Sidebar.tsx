@@ -2,6 +2,8 @@
 
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 // Pinterest-style icons - exact match to reference
 interface IconProps {
@@ -132,9 +134,9 @@ function CreateIcon({ className, filled }: IconProps) {
 }
 
 const mainNavItems = [
-  { id: 'home', label: 'Home', icon: HomeIcon },
-  { id: 'explore', label: 'Explore', icon: ExploreIcon },
-  { id: 'collections', label: 'My Collections', icon: CollectionsIcon },
+  { id: 'home', label: 'Home', icon: HomeIcon, href: '/' },
+  { id: 'explore', label: 'Explore', icon: ExploreIcon, href: '/explore' },
+  { id: 'collections', label: 'My Collections', icon: CollectionsIcon, href: '/collections' },
 ];
 
 interface SidebarProps {
@@ -142,8 +144,13 @@ interface SidebarProps {
 }
 
 export function Sidebar({ onCreateClick }: SidebarProps) {
-  const [activeNav, setActiveNav] = useState('home');
+  const pathname = usePathname();
   const [showCreateMenu, setShowCreateMenu] = useState(false);
+
+  const isActive = (href: string) => {
+    if (href === '/') return pathname === '/';
+    return pathname.startsWith(href);
+  };
 
   const handleCreateClick = () => {
     if (onCreateClick) {
@@ -160,25 +167,25 @@ export function Sidebar({ onCreateClick }: SidebarProps) {
         <ul className="space-y-3">
           {mainNavItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activeNav === item.id;
+            const active = isActive(item.href);
             return (
               <li key={item.id}>
-                <button
-                  onClick={() => setActiveNav(item.id)}
+                <Link
+                  href={item.href}
                   className={cn(
                     'group relative w-12 h-12 mx-auto flex items-center justify-center rounded-xl transition-all duration-200',
-                    isActive
+                    active
                       ? 'text-[var(--color-text-primary)]'
                       : 'text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]'
                   )}
                   aria-label={item.label}
                 >
-                  <Icon className="w-7 h-7" filled={isActive} />
+                  <Icon className="w-7 h-7" filled={active} />
                   {/* Tooltip */}
                   <span className="absolute left-full ml-3 px-3 py-1.5 rounded-lg bg-[var(--color-text-primary)] text-white text-sm font-medium whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-50">
                     {item.label}
                   </span>
-                </button>
+                </Link>
               </li>
             );
           })}

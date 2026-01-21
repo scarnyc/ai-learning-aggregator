@@ -46,6 +46,14 @@ The design tokens are defined in README.md. Key values:
 ### Spacing
 Uses 8px base unit grid. Border radius: 6px (sm), 10px (md), 16px (lg).
 
+## Routes
+
+| Route | Page | Description |
+|-------|------|-------------|
+| `/` | Home | Main feed with MasonryGrid, "Picks For You" header |
+| `/collections` | Collections | Saved items (isSaved: true), single-row grid, max 5 items |
+| `/explore` | Explore | (placeholder - not yet implemented) |
+
 ## Architecture
 
 The prototype implements these core user flows:
@@ -91,6 +99,11 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - Positioned to the right of icons (`left-full ml-3`)
 - 200ms fade transition
 
+**Routing:**
+- Uses Next.js `Link` component for client-side navigation
+- Active state determined by `usePathname()` hook
+- Home (`/`) uses exact match; other routes use `startsWith()`
+
 **Key CSS classes on `<aside>`:**
 - `overflow-visible` - allows tooltips to render outside sidebar bounds
 - `z-40` - elevates stacking context above main content
@@ -132,6 +145,8 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - [x] Duration badges removed from ContentCard (cleaner visual design)
 - [x] Create button added to sidebar (bordered Plus icon with tooltip)
 - [x] Sidebar icons redesigned with Pinterest-style custom SVGs (filled/outline states)
+- [x] Collections page with saved content display (`/collections` route)
+- [x] Sidebar navigation updated to use Next.js Link routing with `usePathname()`
 ---
 
 ## Anti-Patterns to Avoid
