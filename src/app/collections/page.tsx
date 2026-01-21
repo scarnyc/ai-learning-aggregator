@@ -32,7 +32,7 @@ export default function CollectionsPage() {
         <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
           Your saved ideas
         </h1>
-        <Button className="rounded-full font-bold px-4 py-1.5">
+        <Button className="rounded-full font-bold px-3 py-2">
           <svg viewBox="0 0 24 24" className="w-4 h-4 mr-1.5">
             <rect
               x="3"
