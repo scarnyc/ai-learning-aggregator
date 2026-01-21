@@ -51,39 +51,46 @@ function HomeIcon({ className, filled }: IconProps) {
   );
 }
 
-// Explore icon - Pinterest compass (circle with diamond needle and dot)
+// Explore icon - circle with rounded diamond and center dot
 function ExploreIcon({ className, filled }: IconProps) {
   if (filled) {
-    // Active: filled circle with white compass needle
+    // Active: filled circle with white rounded diamond and dot
     return (
       <svg viewBox="0 0 24 24" className={className}>
         <circle cx="12" cy="12" r="10" fill="currentColor" stroke="currentColor" strokeWidth={2} />
-        {/* Compass needle - diamond shape */}
-        <path
-          d="M12 5L16 12L12 19L8 12Z"
+        {/* Rounded diamond */}
+        <rect
+          x="7.5"
+          y="7.5"
+          width="9"
+          height="9"
+          rx="2"
           fill="white"
           transform="rotate(45 12 12)"
         />
-        {/* Dot */}
-        <circle cx="9.5" cy="9.5" r="1.5" fill="currentColor" />
+        {/* Center dot */}
+        <circle cx="12" cy="12" r="1.5" fill="currentColor" />
       </svg>
     );
   }
-  // Inactive: outline circle with compass needle
+  // Inactive: outline circle with rounded diamond and dot
   return (
     <svg viewBox="0 0 24 24" className={className}>
       <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth={2} />
-      {/* Compass needle - diamond shape */}
-      <path
-        d="M12 5L16 12L12 19L8 12Z"
+      {/* Rounded diamond */}
+      <rect
+        x="7.5"
+        y="7.5"
+        width="9"
+        height="9"
+        rx="2"
         fill="none"
         stroke="currentColor"
         strokeWidth={2}
-        strokeLinejoin="round"
         transform="rotate(45 12 12)"
       />
-      {/* Dot */}
-      <circle cx="9.5" cy="9.5" r="1.5" fill="currentColor" />
+      {/* Center dot */}
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
     </svg>
   );
 }
