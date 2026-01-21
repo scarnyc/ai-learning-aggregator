@@ -80,6 +80,7 @@ The sidebar uses a Pinterest-inspired icon-only design:
 | Z-index | `z-40` (ensures tooltips appear above content cards) |
 
 **Navigation Items:**
+- Create (Plus icon) - bordered button at top for content creation
 - Home (House icon)
 - Explore (Compass icon) - renamed from "Trending"
 - Collections (Bookmark icon)
@@ -130,6 +131,7 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - [x] XP badges removed from ContentCard (gamification deferred to Phase 4)
 - [x] Content type and timestamp badges removed from ContentCard (cleaner visual design)
 - [x] Duration badges removed from ContentCard (cleaner visual design)
+- [x] Create button added to sidebar (bordered Plus icon with tooltip)
 ---
 
 ## Anti-Patterns to Avoid
