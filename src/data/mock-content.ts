@@ -424,7 +424,7 @@ const mockContentUnshuffled: ContentCard[] = [
   {
     id: 'news-2',
     type: 'NEWS',
-    title: 'Anthropic Raises $2B Series D as Enterprise AI Demand Surges',
+    title: 'Anthropic Raises $13B Series F at $183B Valuation',
     source: {
       name: 'TechCrunch',
       favicon: 'https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png',
@@ -434,9 +434,9 @@ const mockContentUnshuffled: ContentCard[] = [
     imageUrl: 'https://techcrunch.com/wp-content/uploads/2025/09/Screenshot-2025-09-02-at-12.22.37PM.png',
     timestamp: TIMESTAMPS['news-2'],
     aiSummary: [
-      'Funding led by Google and existing investors at $60B valuation',
-      'Company reports 5x revenue growth driven by Claude Enterprise adoption',
-      'Plans to expand constitutional AI research and safety initiatives',
+      'Series F co-led by Iconiq, Fidelity, and Lightspeed at $183B valuation',
+      'Funding to grow enterprise adoption, deepen safety research, expand internationally',
+      'Company ARR jumped from $1B to $5B in 2025 amid accelerated API usage',
     ],
     xpReward: 10,
     saveCount: 2134,
@@ -444,7 +444,7 @@ const mockContentUnshuffled: ContentCard[] = [
     isSaved: false,
     isRead: true,
     topics: ['industry-news', 'ethics-safety'],
-    externalUrl: 'https://techcrunch.com/2025/1/13/anthropic-series-d',
+    externalUrl: 'https://techcrunch.com/2025/09/02/anthropic-raises-13b-series-f-at-183b-valuation/',
   },
 
   // VIDEOS
