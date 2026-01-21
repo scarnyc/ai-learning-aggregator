@@ -697,7 +697,7 @@ const mockContentUnshuffled: ContentCard[] = [
     aiSummary: [
       'On mission to solve Physical Turing Test - the next grand AI challenge',
       'Super-intelligence in text will win Nobel before chimpanzee-level agility',
-      'Tesla FSD v14 praised as first AI to pass physical world evaluation',
+      'NVIDIA team of 30 spanning foundation models, world models, embodied reasoning',
     ],
     xpReward: 11,
     saveCount: 4123,
@@ -705,7 +705,7 @@ const mockContentUnshuffled: ContentCard[] = [
     isSaved: false,
     isRead: false,
     topics: ['agents', 'industry-news'],
-    externalUrl: 'https://x.com/DrJimFan/status/1871997480327393340',
+    externalUrl: 'https://x.com/DrJimFan/status/2003879965369290797',
   },
 ];
 
