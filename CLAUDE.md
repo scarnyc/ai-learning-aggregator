@@ -69,7 +69,7 @@ The prototype implements these core user flows:
 
 | Component | Description |
 |-----------|-------------|
-| ContentCard | Variable-height card with image, title, source, actions (badges removed: XP, content type, timestamp, duration) |
+| ContentCard | Variable-height card with image, title, source, actions (custom SVG icons matching sidebar style) |
 | MasonryGrid | Pinterest-style variable-height grid layout |
 | SearchBar | Full-width with visual autocomplete dropdown |
 | SaveModal | Board picker with create new board option |
@@ -130,6 +130,36 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - `overflow-visible` - allows tooltips to render outside sidebar bounds
 - `z-40` - elevates stacking context above main content
 
+### ContentCard Icons
+
+Card action icons use custom SVGs matching sidebar style (not Lucide):
+
+| Icon | Behavior |
+|------|----------|
+| Bookmark | Toggle save/unsave via `useSavedContent().toggleSave(id)` |
+| Comment | Placeholder (shows comment count) |
+| External Link | Opens `card.externalUrl` in new tab with `noopener,noreferrer` |
+
+**Icon styling:**
+- `strokeWidth={2.8}` for visual weight matching sidebar
+- `w-4 h-4` size with `text-[var(--color-text-primary)]`
+- `focus-visible:ring-2` (not `focus:`) to avoid click ring on mouse users
+
+### Generated Images
+
+Custom algorithmic art generated with p5.js for cards without reliable external images:
+
+| File | Description |
+|------|-------------|
+| `news-gpt-5-2.png` | Neural emergence art (deep blue/cyan flowing particles) |
+| `tweet-vibe-coding.png` | Wave particles (coral/cyan palette) |
+| `tweet-behind-programmer.png` | Circuit nodes (purple/blue palette) |
+| `tweet-agent-definition.png` | Hierarchical nodes (green/cyan palette) |
+| `tweet-physical-turing.png` | Particle swarm (orange/green palette) |
+
+**Interactive generator:** `/images/generated/tweet-art-generator.html?theme={name}`
+- Themes: `vibe-coding`, `behind-programmer`, `agent-definition`, `physical-turing`
+
 ## Reference Materials
 
 - `README.md` - Complete UI specification with ASCII wireframes and CSS
@@ -157,7 +187,7 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - [x] Dependencies: react-masonry-css, motion, lucide-react
 - [x] Design tokens in `src/app/globals.css`
 - [x] Types: `src/types/` (content, user, board)
-- [x] Mock data: `src/data/` (26 cards, 12 topics, user, 6 boards)
+- [x] Mock data: `src/data/` (25 cards, 12 topics, user, 6 boards)
 - [x] UI primitives: Button, Badge, Avatar, IconButton
 - [x] Layout: Header, Sidebar (main nav only), PageLayout
 - [x] Feed: MasonryGrid, ContentCard with hover animations
@@ -170,6 +200,24 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - [x] Collections page with saved content display (`/collections` route)
 - [x] Sidebar navigation updated to use Next.js Link routing with `usePathname()`
 - [x] Bookmark save/unsave toggle with cross-page state sync (React Context + localStorage)
+- [x] Custom SVG icons for card actions (bookmark, comment, external link)
+- [x] External link opens in new tab with security attributes
+- [x] Real URLs for all external content (videos, news, tweets)
+- [x] Generated algorithmic art for tweet cards and GPT-5.2 news
+
+### Mock Data: Real External URLs
+
+All `externalUrl` fields point to real, working URLs:
+
+| Type | Sources |
+|------|---------|
+| Videos | YouTube (Karpathy, Jeremy Howard) |
+| News | OpenAI blog (GPT-5.2), TechCrunch, MIT Tech Review |
+| Tweets | @karpathy, @simonw, @DrJimFan (real tweet IDs) |
+| Papers | arXiv (real paper IDs where available) |
+| Repos | GitHub (huggingface, langchain, openai, microsoft, vllm) |
+| Courses | Coursera, DataCamp, DeepLearning.AI, DataTalks.Club |
+
 ---
 
 ## Anti-Patterns to Avoid
