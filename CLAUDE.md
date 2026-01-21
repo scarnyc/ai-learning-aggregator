@@ -61,7 +61,7 @@ The prototype implements these core user flows:
 
 | Component | Description |
 |-----------|-------------|
-| ContentCard | Variable-height card with image, title, source, actions (badges removed: XP, content type, timestamp) |
+| ContentCard | Variable-height card with image, title, source, actions (badges removed: XP, content type, timestamp, duration) |
 | MasonryGrid | Pinterest-style variable-height grid layout |
 | SearchBar | Full-width with visual autocomplete dropdown |
 | SaveModal | Board picker with create new board option |
@@ -129,6 +129,7 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - [x] Main page assembled with working feed
 - [x] XP badges removed from ContentCard (gamification deferred to Phase 4)
 - [x] Content type and timestamp badges removed from ContentCard (cleaner visual design)
+- [x] Duration badges removed from ContentCard (cleaner visual design)
 ---
 
 ## Anti-Patterns to Avoid

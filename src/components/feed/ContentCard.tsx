@@ -19,18 +19,13 @@ export function ContentCard({ card, onSave, onClick }: ContentCardProps) {
       className="bg-[var(--color-bg-card)] rounded-[var(--radius-lg)] overflow-hidden cursor-pointer group shadow-sm hover:shadow-lg mb-4"
       onClick={() => onClick?.(card)}
     >
-      {/* Image with badge overlay */}
+      {/* Image */}
       <div className="relative aspect-video">
         <img
           src={card.imageUrl}
           alt={card.title}
           className="w-full h-full object-cover"
         />
-        {card.duration && (
-          <div className="absolute bottom-2 right-2 px-2 py-0.5 text-xs font-medium bg-black/60 text-white rounded">
-            {card.duration}
-          </div>
-        )}
       </div>
 
       {/* Content */}
