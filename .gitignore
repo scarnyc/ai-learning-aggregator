@@ -23,6 +23,9 @@
 # admin
 /archive
 
+# reference screenshots
+/screenshots
+
 # misc
 .DS_Store
 *.pem
