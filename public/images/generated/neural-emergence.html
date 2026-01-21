@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Emergence - GPT-5.2</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --anthropic-dark: #141413;
+            --anthropic-light: #faf9f5;
+            --anthropic-mid-gray: #b0aea5;
+            --anthropic-light-gray: #e8e6dc;
+            --anthropic-orange: #d97757;
+            --anthropic-blue: #6a9bcc;
+            --anthropic-green: #788c5d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--anthropic-light) 0%, #f5f3ee 100%);
+            min-height: 100vh;
+            color: var(--anthropic-dark);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(20, 20, 19, 0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar h1 {
+            font-family: 'Lora', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .sidebar .subtitle {
+            color: var(--anthropic-mid-gray);
+            font-size: 14px;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        .control-section { margin-bottom: 32px; }
+
+        .control-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--anthropic-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-section h3::before {
+            content: '';
+            color: var(--anthropic-orange);
+            font-weight: bold;
+        }
+
+        .seed-input {
+            width: 100%;
+            background: var(--anthropic-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--anthropic-light-gray);
+            text-align: center;
+        }
+
+        .seed-input:focus {
+            outline: none;
+            border-color: var(--anthropic-orange);
+            box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.1);
+            background: white;
+        }
+
+        .seed-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .control-group { margin-bottom: 20px; }
+
+        .control-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 4px;
+            background: var(--anthropic-light-gray);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .button {
+            background: var(--anthropic-orange);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .button:hover { background: #c86641; transform: translateY(-1px); }
+        .button.secondary { background: var(--anthropic-blue); }
+        .button.secondary:hover { background: #5a8bb8; }
+        .button.tertiary { background: var(--anthropic-green); }
+        .button.tertiary:hover { background: #6b7b52; }
+
+        .button-row { display: flex; gap: 8px; margin-top: 8px; }
+        .button-row .button { flex: 1; }
+
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #canvas-container {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(20, 20, 19, 0.1);
+            background: #0a0a1a;
+        }
+
+        #canvas-container canvas { display: block; }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--anthropic-mid-gray);
+            width: 800px;
+            height: 450px;
+        }
+
+        @media (max-width: 900px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h1>Neural Emergence</h1>
+            <div class="subtitle">GPT-5.2 - The architecture of artificial thought made visible through flowing neural pathways</div>
+
+            <div class="control-section">
+                <h3>Seed</h3>
+                <input type="number" id="seed-input" class="seed-input" value="52" onchange="updateSeed()">
+                <div class="seed-controls">
+                    <button class="button secondary" onclick="previousSeed()">Prev</button>
+                    <button class="button secondary" onclick="nextSeed()">Next</button>
+                </div>
+                <button class="button tertiary" onclick="randomSeedAndUpdate()">Random</button>
+            </div>
+
+            <div class="control-section">
+                <h3>Parameters</h3>
+
+                <div class="control-group">
+                    <label>Particle Count</label>
+                    <div class="slider-container">
+                        <input type="range" id="particleCount" min="500" max="3000" step="100" value="1500" oninput="updateParam('particleCount', this.value)">
+                        <span class="value-display" id="particleCount-value">1500</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Flow Speed</label>
+                    <div class="slider-container">
+                        <input type="range" id="flowSpeed" min="0.5" max="3.0" step="0.1" value="1.5" oninput="updateParam('flowSpeed', this.value)">
+                        <span class="value-display" id="flowSpeed-value">1.5</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Neural Density</label>
+                    <div class="slider-container">
+                        <input type="range" id="noiseScale" min="0.002" max="0.015" step="0.001" value="0.006" oninput="updateParam('noiseScale', this.value)">
+                        <span class="value-display" id="noiseScale-value">0.006</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Glow Intensity</label>
+                    <div class="slider-container">
+                        <input type="range" id="glowIntensity" min="10" max="80" step="5" value="40" oninput="updateParam('glowIntensity', this.value)">
+                        <span class="value-display" id="glowIntensity-value">40</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Connection Threshold</label>
+                    <div class="slider-container">
+                        <input type="range" id="connectionThreshold" min="30" max="100" step="5" value="60" oninput="updateParam('connectionThreshold', this.value)">
+                        <span class="value-display" id="connectionThreshold-value">60</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Actions</h3>
+                <button class="button" onclick="resetParameters()">Reset</button>
+                <div class="button-row">
+                    <button class="button tertiary" onclick="downloadPNG()">Download PNG</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-area">
+            <div id="canvas-container">
+                <div class="loading">Initializing neural pathways...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let params = {
+            seed: 52,
+            particleCount: 1500,
+            flowSpeed: 1.5,
+            noiseScale: 0.006,
+            glowIntensity: 40,
+            connectionThreshold: 60
+        };
+
+        let defaultParams = {...params};
+        let particles = [];
+        let nodes = [];
+        let time = 0;
+
+        // Color palette - deep blues, purples, electric cyan
+        const colors = {
+            deepBlue: [10, 15, 45],
+            cosmicPurple: [60, 20, 90],
+            electricCyan: [0, 220, 255],
+            brightCyan: [100, 255, 255],
+            violet: [130, 60, 200],
+            white: [255, 255, 255]
+        };
+
+        function setup() {
+            let canvas = createCanvas(800, 450);
+            canvas.parent('canvas-container');
+            colorMode(RGB, 255, 255, 255, 100);
+            initializeSystem();
+            document.querySelector('.loading').style.display = 'none';
+        }
+
+        function initializeSystem() {
+            randomSeed(params.seed);
+            noiseSeed(params.seed);
+            particles = [];
+            nodes = [];
+            time = 0;
+
+            // Create neural nodes (attraction points)
+            let nodeCount = floor(random(5, 12));
+            for (let i = 0; i < nodeCount; i++) {
+                nodes.push({
+                    x: random(width * 0.1, width * 0.9),
+                    y: random(height * 0.1, height * 0.9),
+                    strength: random(0.5, 1.5),
+                    phase: random(TWO_PI),
+                    radius: random(30, 80)
+                });
+            }
+
+            // Create particles
+            for (let i = 0; i < params.particleCount; i++) {
+                particles.push(new Particle());
+            }
+
+            // Draw initial background with gradient
+            drawBackground();
+        }
+
+        function drawBackground() {
+            // Deep space gradient
+            for (let y = 0; y < height; y++) {
+                let inter = map(y, 0, height, 0, 1);
+                let c = lerpColor(
+                    color(5, 8, 25),
+                    color(15, 12, 35),
+                    inter
+                );
+                stroke(c);
+                line(0, y, width, y);
+            }
+
+            // Add subtle noise texture
+            loadPixels();
+            for (let i = 0; i < pixels.length; i += 4) {
+                let noiseVal = random(-5, 5);
+                pixels[i] = constrain(pixels[i] + noiseVal, 0, 255);
+                pixels[i+1] = constrain(pixels[i+1] + noiseVal, 0, 255);
+                pixels[i+2] = constrain(pixels[i+2] + noiseVal, 0, 255);
+            }
+            updatePixels();
+        }
+
+        function draw() {
+            // Fade effect for trails
+            noStroke();
+            fill(8, 10, 28, 8);
+            rect(0, 0, width, height);
+
+            time += 0.01;
+
+            // Draw neural connections between nearby particles
+            drawConnections();
+
+            // Update and draw particles
+            for (let p of particles) {
+                p.update();
+                p.draw();
+            }
+
+            // Draw glowing nodes
+            drawNodes();
+        }
+
+        function drawConnections() {
+            for (let i = 0; i < particles.length; i += 3) {
+                for (let j = i + 1; j < particles.length; j += 3) {
+                    let d = dist(particles[i].pos.x, particles[i].pos.y,
+                                particles[j].pos.x, particles[j].pos.y);
+                    if (d < params.connectionThreshold) {
+                        let alpha = map(d, 0, params.connectionThreshold, 15, 0);
+                        let speed = (particles[i].vel.mag() + particles[j].vel.mag()) / 2;
+                        let col = lerpColor(
+                            color(colors.cosmicPurple[0], colors.cosmicPurple[1], colors.cosmicPurple[2]),
+                            color(colors.electricCyan[0], colors.electricCyan[1], colors.electricCyan[2]),
+                            map(speed, 0, 3, 0, 1)
+                        );
+                        stroke(red(col), green(col), blue(col), alpha);
+                        strokeWeight(0.5);
+                        line(particles[i].pos.x, particles[i].pos.y,
+                             particles[j].pos.x, particles[j].pos.y);
+                    }
+                }
+            }
+        }
+
+        function drawNodes() {
+            noStroke();
+            for (let node of nodes) {
+                let pulse = sin(time * 2 + node.phase) * 0.3 + 0.7;
+                let r = node.radius * pulse;
+
+                // Outer glow
+                for (let i = r; i > 0; i -= 2) {
+                    let alpha = map(i, 0, r, params.glowIntensity, 0);
+                    fill(colors.electricCyan[0], colors.electricCyan[1], colors.electricCyan[2], alpha * 0.3);
+                    ellipse(node.x, node.y, i * 2, i * 2);
+                }
+
+                // Core
+                fill(colors.brightCyan[0], colors.brightCyan[1], colors.brightCyan[2], 60);
+                ellipse(node.x, node.y, 8, 8);
+            }
+        }
+
+        class Particle {
+            constructor() {
+                this.pos = createVector(random(width), random(height));
+                this.vel = createVector(0, 0);
+                this.acc = createVector(0, 0);
+                this.maxSpeed = random(1, 3) * params.flowSpeed;
+                this.trail = [];
+                this.trailLength = floor(random(5, 15));
+                this.colorOffset = random(1);
+            }
+
+            update() {
+                // Store trail
+                this.trail.push(this.pos.copy());
+                if (this.trail.length > this.trailLength) {
+                    this.trail.shift();
+                }
+
+                // Flow field force
+                let angle = noise(
+                    this.pos.x * params.noiseScale,
+                    this.pos.y * params.noiseScale,
+                    time * 0.5
+                ) * TWO_PI * 4;
+
+                let flowForce = p5.Vector.fromAngle(angle);
+                flowForce.mult(0.3);
+                this.acc.add(flowForce);
+
+                // Attraction to nodes
+                for (let node of nodes) {
+                    let d = dist(this.pos.x, this.pos.y, node.x, node.y);
+                    if (d < node.radius * 3) {
+                        let force = createVector(node.x - this.pos.x, node.y - this.pos.y);
+                        force.normalize();
+                        force.mult(node.strength * map(d, 0, node.radius * 3, 0.5, 0.05));
+                        this.acc.add(force);
+                    }
+                }
+
+                this.vel.add(this.acc);
+                this.vel.limit(this.maxSpeed * params.flowSpeed);
+                this.pos.add(this.vel);
+                this.acc.mult(0);
+
+                // Wrap around edges
+                if (this.pos.x < 0) this.pos.x = width;
+                if (this.pos.x > width) this.pos.x = 0;
+                if (this.pos.y < 0) this.pos.y = height;
+                if (this.pos.y > height) this.pos.y = 0;
+            }
+
+            draw() {
+                let speed = this.vel.mag();
+
+                // Draw trail
+                noFill();
+                beginShape();
+                for (let i = 0; i < this.trail.length; i++) {
+                    let alpha = map(i, 0, this.trail.length, 0, 40);
+                    let t = map(speed + this.colorOffset, 0, 4, 0, 1);
+                    t = constrain(t, 0, 1);
+
+                    // Color based on speed: slow=purple, fast=cyan
+                    let r = lerp(colors.violet[0], colors.electricCyan[0], t);
+                    let g = lerp(colors.violet[1], colors.electricCyan[1], t);
+                    let b = lerp(colors.violet[2], colors.electricCyan[2], t);
+
+                    stroke(r, g, b, alpha);
+                    strokeWeight(map(i, 0, this.trail.length, 0.5, 2));
+                    vertex(this.trail[i].x, this.trail[i].y);
+                }
+                endShape();
+
+                // Draw particle head with glow
+                let t = map(speed + this.colorOffset, 0, 4, 0, 1);
+                t = constrain(t, 0, 1);
+                let r = lerp(colors.violet[0], colors.brightCyan[0], t);
+                let g = lerp(colors.violet[1], colors.brightCyan[1], t);
+                let b = lerp(colors.violet[2], colors.brightCyan[2], t);
+
+                noStroke();
+                // Glow
+                fill(r, g, b, 20);
+                ellipse(this.pos.x, this.pos.y, 8, 8);
+                // Core
+                fill(r, g, b, 80);
+                ellipse(this.pos.x, this.pos.y, 3, 3);
+            }
+        }
+
+        // UI Functions
+        function updateParam(paramName, value) {
+            params[paramName] = parseFloat(value);
+            document.getElementById(paramName + '-value').textContent = value;
+            if (paramName === 'particleCount') {
+                initializeSystem();
+            }
+        }
+
+        function updateSeedDisplay() {
+            document.getElementById('seed-input').value = params.seed;
+        }
+
+        function updateSeed() {
+            let input = document.getElementById('seed-input');
+            let newSeed = parseInt(input.value);
+            if (newSeed && newSeed > 0) {
+                params.seed = newSeed;
+                initializeSystem();
+            } else {
+                updateSeedDisplay();
+            }
+        }
+
+        function previousSeed() {
+            params.seed = Math.max(1, params.seed - 1);
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function nextSeed() {
+            params.seed = params.seed + 1;
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function randomSeedAndUpdate() {
+            params.seed = Math.floor(Math.random() * 999999) + 1;
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function resetParameters() {
+            params = {...defaultParams};
+            document.getElementById('particleCount').value = params.particleCount;
+            document.getElementById('particleCount-value').textContent = params.particleCount;
+            document.getElementById('flowSpeed').value = params.flowSpeed;
+            document.getElementById('flowSpeed-value').textContent = params.flowSpeed;
+            document.getElementById('noiseScale').value = params.noiseScale;
+            document.getElementById('noiseScale-value').textContent = params.noiseScale;
+            document.getElementById('glowIntensity').value = params.glowIntensity;
+            document.getElementById('glowIntensity-value').textContent = params.glowIntensity;
+            document.getElementById('connectionThreshold').value = params.connectionThreshold;
+            document.getElementById('connectionThreshold-value').textContent = params.connectionThreshold;
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function downloadPNG() {
+            saveCanvas('gpt-5.2-neural-emergence', 'png');
+        }
+
+        window.addEventListener('load', function() {
+            updateSeedDisplay();
+        });
+    </script>
+</body>
+</html>

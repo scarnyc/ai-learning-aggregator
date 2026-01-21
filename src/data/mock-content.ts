@@ -402,19 +402,19 @@ const mockContentUnshuffled: ContentCard[] = [
   {
     id: 'news-1',
     type: 'NEWS',
-    title: 'OpenAI Announces GPT-4o: Multimodal Reasoning Takes a Leap Forward',
+    title: 'OpenAI Announces GPT-5.2: The Most Advanced Frontier Model for Professional Work',
     source: {
       name: 'OpenAI',
       favicon: 'https://openai.com/favicon.ico',
       url: 'https://openai.com',
       verified: true,
     },
-    imageUrl: 'https://images.openai.com/blob/c8c57653-2104-40d3-92d8-a5bfab39b92b/gpt-4o.png',
+    imageUrl: '/images/generated/news-gpt-5-2.png',
     timestamp: TIMESTAMPS['news-1'],
     aiSummary: [
-      'GPT-4o accepts text, audio, image, and video as input',
-      'Response time as fast as 232ms - similar to human conversation',
-      '2x faster and 50% cheaper than GPT-4 Turbo in the API',
+      'GPT-5.2 available in Instant, Thinking, and Pro variants for different use cases',
+      'Achieves 70.9% win rate vs. top professionals on GDPval knowledge work tasks',
+      '400,000 token context window with state-of-the-art reasoning benchmarks',
     ],
     xpReward: 10,
     saveCount: 4532,
@@ -422,7 +422,7 @@ const mockContentUnshuffled: ContentCard[] = [
     isSaved: false,
     isRead: false,
     topics: ['llms', 'industry-news'],
-    externalUrl: 'https://openai.com/index/hello-gpt-4o/',
+    externalUrl: 'https://openai.com/index/introducing-gpt-5-2/',
   },
   {
     id: 'news-2',
