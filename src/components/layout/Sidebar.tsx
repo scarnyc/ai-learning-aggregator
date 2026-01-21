@@ -3,123 +3,118 @@
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
-// Custom Pinterest-style icons as SVG components
-// These match Pinterest's distinctive icon aesthetic
-
+// Pinterest-style icons - exact match to reference
 interface IconProps {
   className?: string;
   filled?: boolean;
 }
 
-// Home icon - house with subtle interior detail
+// Home icon - outline with door (inactive), filled with smile (active)
 function HomeIcon({ className, filled }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill={filled ? 'currentColor' : 'none'}
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1H4a1 1 0 01-1-1V10.5z" />
-      {filled && (
+  if (filled) {
+    // Active state: filled house with smile
+    return (
+      <svg viewBox="0 0 24 24" className={className}>
         <path
-          d="M9 15.5c1.5 1 4.5 1 6 0"
-          stroke={filled ? 'var(--color-bg-primary)' : 'currentColor'}
-          fill="none"
+          d="M3 10.5L12 3l9 7.5V20a2 2 0 01-2 2H5a2 2 0 01-2-2V10.5z"
+          fill="currentColor"
+          stroke="currentColor"
           strokeWidth={2}
           strokeLinecap="round"
+          strokeLinejoin="round"
         />
-      )}
-    </svg>
-  );
-}
-
-// Explore icon - circular lens/camera style
-function ExploreIcon({ className, filled }: IconProps) {
+        {/* Smile */}
+        <path
+          d="M8 15c1.5 2 6.5 2 8 0"
+          stroke="white"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          fill="none"
+        />
+      </svg>
+    );
+  }
+  // Inactive state: outline house with door
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="12" r="10" fill={filled ? 'currentColor' : 'none'} />
-      <circle
-        cx="12"
-        cy="12"
-        r="4"
-        fill={filled ? 'var(--color-bg-primary)' : 'none'}
-        stroke={filled ? 'var(--color-bg-primary)' : 'currentColor'}
+    <svg viewBox="0 0 24 24" className={className}>
+      <path
+        d="M3 10.5L12 3l9 7.5V20a2 2 0 01-2 2H5a2 2 0 01-2-2V10.5z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <circle
-        cx="12"
-        cy="12"
-        r="1.5"
-        fill={filled ? 'var(--color-bg-primary)' : 'currentColor'}
-        stroke="none"
-      />
+      {/* Door */}
+      <rect x="9" y="14" width="6" height="8" rx="1" fill="none" stroke="currentColor" strokeWidth={2} />
     </svg>
   );
 }
 
-// Collections icon - two rounded rectangles side by side
+// Explore icon - circle with inner circle and center dot (camera lens)
+function ExploreIcon({ className, filled }: IconProps) {
+  if (filled) {
+    return (
+      <svg viewBox="0 0 24 24" className={className}>
+        <circle cx="12" cy="12" r="10" fill="currentColor" stroke="currentColor" strokeWidth={2} />
+        <circle cx="12" cy="12" r="4" fill="white" stroke="white" strokeWidth={1} />
+        <circle cx="12" cy="12" r="1.5" fill="white" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" className={className}>
+      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth={2} />
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth={2} />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+// Collections icon - two vertical rounded rectangles side by side
 function CollectionsIcon({ className, filled }: IconProps) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill={filled ? 'currentColor' : 'none'}
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="3" y="3" width="8" height="18" rx="2" />
-      <rect x="13" y="3" width="8" height="18" rx="2" />
-    </svg>
-  );
-}
-
-// Create/Plus icon - plus in rounded container
-function CreateIcon({ className, filled }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
+    <svg viewBox="0 0 24 24" className={className}>
       <rect
         x="3"
         y="3"
-        width="18"
+        width="7"
         height="18"
-        rx="4"
+        rx="2"
         fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth={2}
       />
-      <line
-        x1="12"
-        y1="8"
-        x2="12"
-        y2="16"
-        stroke={filled ? 'var(--color-bg-primary)' : 'currentColor'}
+      <rect
+        x="14"
+        y="3"
+        width="7"
+        height="18"
+        rx="2"
+        fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth={2}
       />
-      <line
-        x1="8"
-        y1="12"
-        x2="16"
-        y2="12"
-        stroke={filled ? 'var(--color-bg-primary)' : 'currentColor'}
-      />
+    </svg>
+  );
+}
+
+// Create icon - rounded square with plus sign
+function CreateIcon({ className, filled }: IconProps) {
+  if (filled) {
+    return (
+      <svg viewBox="0 0 24 24" className={className}>
+        <rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" stroke="currentColor" strokeWidth={2} />
+        <line x1="12" y1="8" x2="12" y2="16" stroke="white" strokeWidth={2} strokeLinecap="round" />
+        <line x1="8" y1="12" x2="16" y2="12" stroke="white" strokeWidth={2} strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" className={className}>
+      <rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" strokeWidth={2} />
+      <line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
+      <line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
     </svg>
   );
 }
@@ -130,8 +125,21 @@ const mainNavItems = [
   { id: 'collections', label: 'Collections', icon: CollectionsIcon },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  onCreateClick?: () => void;
+}
+
+export function Sidebar({ onCreateClick }: SidebarProps) {
   const [activeNav, setActiveNav] = useState('home');
+  const [showCreateMenu, setShowCreateMenu] = useState(false);
+
+  const handleCreateClick = () => {
+    if (onCreateClick) {
+      onCreateClick();
+    } else {
+      setShowCreateMenu(!showCreateMenu);
+    }
+  };
 
   return (
     <aside className="fixed left-0 top-16 bottom-0 w-20 z-40 bg-[var(--color-bg-primary)] border-r border-[var(--color-border-subtle)] overflow-visible">
@@ -154,7 +162,7 @@ export function Sidebar() {
                   aria-label={item.label}
                 >
                   <Icon className="w-7 h-7" filled={isActive} />
-                  {/* Tooltip - appears on hover */}
+                  {/* Tooltip */}
                   <span className="absolute left-full ml-3 px-3 py-1.5 rounded-lg bg-[var(--color-text-primary)] text-white text-sm font-medium whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-50">
                     {item.label}
                   </span>
@@ -167,17 +175,56 @@ export function Sidebar() {
         {/* Divider */}
         <div className="w-8 mx-auto border-t border-[var(--color-border-subtle)]" />
 
-        {/* Create Button - Always outlined style */}
-        <button
-          className="group relative w-12 h-12 mx-auto flex items-center justify-center rounded-xl text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-all duration-200"
-          aria-label="Create"
-        >
-          <CreateIcon className="w-7 h-7" filled={false} />
-          {/* Tooltip */}
-          <span className="absolute left-full ml-3 px-3 py-1.5 rounded-lg bg-[var(--color-text-primary)] text-white text-sm font-medium whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-50">
-            Create
-          </span>
-        </button>
+        {/* Create Button with dropdown menu */}
+        <div className="relative">
+          <button
+            onClick={handleCreateClick}
+            className="group relative w-12 h-12 mx-auto flex items-center justify-center rounded-xl text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-all duration-200"
+            aria-label="Create"
+            aria-expanded={showCreateMenu}
+            aria-haspopup="menu"
+          >
+            <CreateIcon className="w-7 h-7" filled={showCreateMenu} />
+            {/* Tooltip - only show when menu is closed */}
+            {!showCreateMenu && (
+              <span className="absolute left-full ml-3 px-3 py-1.5 rounded-lg bg-[var(--color-text-primary)] text-white text-sm font-medium whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-50">
+                Create
+              </span>
+            )}
+          </button>
+
+          {/* Create dropdown menu */}
+          {showCreateMenu && (
+            <>
+              {/* Backdrop to close menu */}
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setShowCreateMenu(false)}
+              />
+              {/* Menu */}
+              <div className="absolute left-full ml-3 top-0 bg-white rounded-xl shadow-xl border border-[var(--color-border-subtle)] py-2 min-w-[180px] z-50">
+                <button
+                  className="w-full px-4 py-2.5 text-left text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
+                  onClick={() => {
+                    setShowCreateMenu(false);
+                    // TODO: Handle create pin action
+                  }}
+                >
+                  Create Pin
+                </button>
+                <button
+                  className="w-full px-4 py-2.5 text-left text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
+                  onClick={() => {
+                    setShowCreateMenu(false);
+                    // TODO: Handle create board action
+                  }}
+                >
+                  Create Board
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </nav>
     </aside>
   );

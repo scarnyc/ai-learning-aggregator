@@ -80,10 +80,10 @@ The sidebar uses a Pinterest-inspired icon-only design:
 | Z-index | `z-40` (ensures tooltips appear above content cards) |
 
 **Navigation Items (Pinterest-style custom SVG icons):**
-- Home (House with smile detail) - filled black when active, outline when inactive
-- Explore (Circular lens icon) - filled black when active, outline when inactive
-- Collections (Two rectangles) - filled black when active, outline when inactive
-- Create (Plus in rounded square) - always outlined, separated by divider
+- Home - outline with door (inactive), filled with smile (active)
+- Explore (Circular lens icon) - filled when active, outline when inactive
+- Collections (Two rectangles) - filled when active, outline when inactive
+- Create (Plus in rounded square) - opens dropdown menu ("Create Pin", "Create Board")
 
 **Tooltip Behavior:**
 - Hidden by default, appears on hover via `group-hover:opacity-100`
