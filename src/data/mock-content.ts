@@ -353,7 +353,7 @@ const mockContentUnshuffled: ContentCard[] = [
       url: 'https://deeplearning.ai',
       verified: true,
     },
-    imageUrl: '/images/generated/course-prompt-engineering.png',
+    imageUrl: 'https://home-wordpress.deeplearning.ai/wp-content/uploads/2023/04/DLAI-OAI-Image-Preview.png',
     timestamp: TIMESTAMPS['course-3'],
     duration: '2 hours',
     aiSummary: [
