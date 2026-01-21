@@ -26,6 +26,10 @@
 # reference screenshots
 /screenshots
 
+# test scripts
+/scripts/test-images.py
+/scripts/test_phase1.py
+
 # misc
 .DS_Store
 *.pem
