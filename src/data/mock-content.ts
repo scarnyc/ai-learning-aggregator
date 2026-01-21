@@ -328,7 +328,7 @@ const mockContentUnshuffled: ContentCard[] = [
       url: 'https://datacamp.com',
       verified: true,
     },
-    imageUrl: 'https://images.datacamp.com/image/upload/f_auto,q_auto/v1/blog/langchain-thumb.jpg',
+    imageUrl: '/images/generated/course-langchain-art.png',
     timestamp: TIMESTAMPS['course-2'],
     duration: '3 hours',
     aiSummary: [

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LangChain Art Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <style>
+        body { margin: 0; background: #05192D; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        #canvas-container { border-radius: 12px; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <script>
+        // LangChain theme: interconnected chains flowing through a network
+        const config = {
+            seed: 777,
+            colors: ['#03EF62', '#00D4AA', '#00B4D8', '#0077B6', '#48CAE4'],
+            bg: [5, 25, 45]
+        };
+
+        let chains = [];
+        let nodes = [];
+        let time = 0;
+
+        function setup() {
+            let canvas = createCanvas(800, 450);
+            canvas.parent('canvas-container');
+            colorMode(RGB, 255, 255, 255, 100);
+            randomSeed(config.seed);
+            noiseSeed(config.seed);
+
+            initChains();
+            drawBackground();
+        }
+
+        function drawBackground() {
+            background(config.bg[0], config.bg[1], config.bg[2]);
+            // Gradient overlay
+            for (let y = 0; y < height; y++) {
+                let alpha = map(y, 0, height, 5, 20);
+                stroke(3, 239, 98, alpha * 0.15);
+                line(0, y, width, y);
+            }
+        }
+
+        function initChains() {
+            chains = [];
+            nodes = [];
+
+            // Create chain nodes (representing LLM components)
+            for (let i = 0; i < 25; i++) {
+                nodes.push({
+                    x: random(80, width - 80),
+                    y: random(60, height - 60),
+                    size: random(15, 35),
+                    pulse: random(TWO_PI),
+                    color: color(config.colors[floor(random(config.colors.length))]),
+                    vx: random(-0.3, 0.3),
+                    vy: random(-0.3, 0.3)
+                });
+            }
+
+            // Create flowing chain particles
+            for (let i = 0; i < 80; i++) {
+                chains.push({
+                    x: random(width),
+                    y: random(height),
+                    targetNode: floor(random(nodes.length)),
+                    progress: random(1),
+                    speed: random(0.005, 0.015),
+                    size: random(3, 8),
+                    color: color(config.colors[floor(random(config.colors.length))]),
+                    trail: []
+                });
+            }
+        }
+
+        function draw() {
+            time += 0.015;
+
+            // Fade background
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            // Update and draw node connections
+            stroke(3, 239, 98, 8);
+            strokeWeight(1);
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    let d = dist(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                    if (d < 180) {
+                        let alpha = map(d, 0, 180, 25, 0);
+                        stroke(3, 239, 98, alpha);
+                        line(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                    }
+                }
+            }
+
+            // Update nodes with gentle drift
+            for (let n of nodes) {
+                n.x += n.vx + sin(time + n.pulse) * 0.2;
+                n.y += n.vy + cos(time * 0.8 + n.pulse) * 0.2;
+
+                // Soft bounds
+                if (n.x < 60 || n.x > width - 60) n.vx *= -1;
+                if (n.y < 50 || n.y > height - 50) n.vy *= -1;
+                n.x = constrain(n.x, 40, width - 40);
+                n.y = constrain(n.y, 30, height - 30);
+            }
+
+            // Draw chain particles flowing between nodes
+            for (let c of chains) {
+                let targetNode = nodes[c.targetNode];
+                let nextTarget = nodes[(c.targetNode + 1) % nodes.length];
+
+                // Interpolate position along chain
+                c.progress += c.speed;
+                if (c.progress >= 1) {
+                    c.progress = 0;
+                    c.targetNode = (c.targetNode + 1) % nodes.length;
+                }
+
+                c.x = lerp(targetNode.x, nextTarget.x, c.progress);
+                c.y = lerp(targetNode.y, nextTarget.y, c.progress);
+
+                // Add noise-based wobble
+                c.x += sin(time * 3 + c.progress * TWO_PI) * 8;
+                c.y += cos(time * 2.5 + c.progress * TWO_PI) * 8;
+
+                // Trail
+                c.trail.push({x: c.x, y: c.y});
+                if (c.trail.length > 15) c.trail.shift();
+
+                // Draw trail
+                noFill();
+                beginShape();
+                for (let i = 0; i < c.trail.length; i++) {
+                    let alpha = map(i, 0, c.trail.length, 0, 50);
+                    stroke(red(c.color), green(c.color), blue(c.color), alpha);
+                    strokeWeight(map(i, 0, c.trail.length, 1, c.size * 0.6));
+                    vertex(c.trail[i].x, c.trail[i].y);
+                }
+                endShape();
+
+                // Draw particle
+                noStroke();
+                fill(red(c.color), green(c.color), blue(c.color), 60);
+                ellipse(c.x, c.y, c.size * 1.5, c.size * 1.5);
+                fill(255, 255, 255, 70);
+                ellipse(c.x, c.y, c.size * 0.5, c.size * 0.5);
+            }
+
+            // Draw nodes (LLM components)
+            for (let n of nodes) {
+                let pulse = (sin(time * 2 + n.pulse) + 1) / 2;
+
+                // Outer glow
+                noStroke();
+                fill(red(n.color), green(n.color), blue(n.color), 10);
+                ellipse(n.x, n.y, n.size * 2.5 + pulse * 15, n.size * 2.5 + pulse * 15);
+
+                // Middle ring
+                fill(red(n.color), green(n.color), blue(n.color), 25);
+                ellipse(n.x, n.y, n.size * 1.5 + pulse * 8, n.size * 1.5 + pulse * 8);
+
+                // Core
+                fill(red(n.color), green(n.color), blue(n.color), 60);
+                ellipse(n.x, n.y, n.size + pulse * 4, n.size + pulse * 4);
+
+                // Bright center
+                fill(255, 255, 255, 50 + pulse * 30);
+                ellipse(n.x, n.y, n.size * 0.35, n.size * 0.35);
+            }
+        }
+    </script>
+</body>
+</html>
