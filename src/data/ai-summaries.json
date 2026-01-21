@@ -179,28 +179,6 @@
       ]
     },
     {
-      "id": "news-3",
-      "type": "NEWS",
-      "title": "Meta Open-Sources Llama 4: Competitive with GPT-4 on All Benchmarks",
-      "source": "Ars Technica",
-      "aiSummary": [
-        "Llama 4 405B achieves state-of-the-art results on reasoning and coding",
-        "Available under permissive license for commercial use",
-        "Includes new mixture-of-experts variants for efficient deployment"
-      ]
-    },
-    {
-      "id": "news-4",
-      "type": "NEWS",
-      "title": "EU AI Act Enforcement Begins: What Companies Need to Know",
-      "source": "MIT Tech Review",
-      "aiSummary": [
-        "High-risk AI systems now require conformity assessments and audits",
-        "Foundation model providers must publish training data summaries",
-        "Fines up to 7% of global revenue for non-compliance"
-      ]
-    },
-    {
       "id": "video-1",
       "type": "VIDEO",
       "title": "Building Production RAG Systems: Lessons from 1000 Deployments",

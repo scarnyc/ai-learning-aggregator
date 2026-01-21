@@ -23,7 +23,6 @@ const TIMESTAMPS = {
   // News
   'news-1': new Date('2026-01-19T06:00:00Z'), // 13 hours ago
   'news-2': new Date('2026-01-18T20:00:00Z'), // 23 hours ago
-  'news-4': new Date('2026-01-16T08:00:00Z'), // 3 days ago
   // Videos
   'video-1': new Date('2026-01-15T16:00:00Z'), // 4 days ago
   'video-2': new Date('2026-01-13T10:00:00Z'), // 6 days ago
@@ -354,7 +353,7 @@ const mockContentUnshuffled: ContentCard[] = [
       url: 'https://deeplearning.ai',
       verified: true,
     },
-    imageUrl: 'https://home-wordpress.deeplearning.ai/wp-content/uploads/2023/04/DLAI-OAI-Image-Preview.png',
+    imageUrl: '/images/generated/course-prompt-engineering.png',
     timestamp: TIMESTAMPS['course-3'],
     duration: '2 hours',
     aiSummary: [
@@ -368,7 +367,7 @@ const mockContentUnshuffled: ContentCard[] = [
     isSaved: false,
     isRead: true,
     topics: ['prompt-engineering', 'llms'],
-    externalUrl: 'https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering/',
+    externalUrl: 'https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/',
   },
   {
     id: 'repo-7',
@@ -446,31 +445,6 @@ const mockContentUnshuffled: ContentCard[] = [
     isRead: true,
     topics: ['industry-news', 'ethics-safety'],
     externalUrl: 'https://techcrunch.com/2025/1/13/anthropic-series-d',
-  },
-  {
-    id: 'news-4',
-    type: 'NEWS',
-    title: 'EU AI Act Enforcement Begins: What Companies Need to Know',
-    source: {
-      name: 'MIT Tech Review',
-      favicon: '/images/favicons/mit-tech-review.svg',
-      url: 'https://technologyreview.com',
-      verified: true,
-    },
-    imageUrl: 'https://techcrunch.com/wp-content/uploads/2020/06/getty-facial-face-recognition.jpg',
-    timestamp: TIMESTAMPS['news-4'],
-    aiSummary: [
-      'High-risk AI systems now require conformity assessments and audits',
-      'Foundation model providers must publish training data summaries',
-      'Fines up to 7% of global revenue for non-compliance',
-    ],
-    xpReward: 14,
-    saveCount: 1892,
-    commentCount: 2,
-    isSaved: false,
-    isRead: false,
-    topics: ['ethics-safety', 'industry-news'],
-    externalUrl: 'https://www.technologyreview.com/2025/1/11/eu-ai-act-enforcement',
   },
 
   // VIDEOS
