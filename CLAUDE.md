@@ -79,12 +79,11 @@ The sidebar uses a Pinterest-inspired icon-only design:
 | Position | Fixed left, below header (`top-16`) |
 | Z-index | `z-40` (ensures tooltips appear above content cards) |
 
-**Navigation Items:**
-- Create (Plus icon) - bordered button at top for content creation
-- Home (House icon)
-- Explore (Compass icon) - renamed from "Trending"
-- Collections (Bookmark icon)
-- My Learning (GraduationCap icon)
+**Navigation Items (Pinterest-style custom SVG icons):**
+- Home (House with smile detail) - filled black when active, outline when inactive
+- Explore (Circular lens icon) - filled black when active, outline when inactive
+- Collections (Two rectangles) - filled black when active, outline when inactive
+- Create (Plus in rounded square) - always outlined, separated by divider
 
 **Tooltip Behavior:**
 - Hidden by default, appears on hover via `group-hover:opacity-100`
@@ -132,6 +131,7 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - [x] Content type and timestamp badges removed from ContentCard (cleaner visual design)
 - [x] Duration badges removed from ContentCard (cleaner visual design)
 - [x] Create button added to sidebar (bordered Plus icon with tooltip)
+- [x] Sidebar icons redesigned with Pinterest-style custom SVGs (filled/outline states)
 ---
 
 ## Anti-Patterns to Avoid
