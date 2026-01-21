@@ -1,8 +1,29 @@
 'use client';
 
 import { Search } from 'lucide-react';
-import { Avatar, StreakIcon, GemIcon } from '@/components/ui';
+import { StreakIcon, GemIcon } from '@/components/ui';
 import { mockUser } from '@/data/mock-user';
+
+// Profile icon - circle with initial letter
+function ProfileIcon({ size = 32, initial = 'W' }: { size?: number; initial?: string }) {
+  return (
+    <div
+      className="rounded-full flex items-center justify-center cursor-pointer"
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: '#F5DEB3', // Warm beige/wheat color
+      }}
+    >
+      <span
+        className="font-semibold text-[var(--color-text-primary)]"
+        style={{ fontSize: size * 0.45 }}
+      >
+        {initial}
+      </span>
+    </div>
+  );
+}
 
 export function Header() {
   return (
@@ -42,12 +63,8 @@ export function Header() {
             <span className="font-bold text-[var(--color-gem-text)]">{mockUser.stats.gems}</span>
           </div>
 
-          {/* Avatar */}
-          <Avatar
-            src={mockUser.avatar}
-            alt={mockUser.name}
-            size="md"
-          />
+          {/* Profile */}
+          <ProfileIcon size={32} />
         </div>
       </div>
     </header>
