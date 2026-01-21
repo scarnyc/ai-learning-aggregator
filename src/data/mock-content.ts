@@ -19,7 +19,7 @@ const TIMESTAMPS = {
   'course-1': new Date('2026-01-12T10:00:00Z'), // 7 days ago
   'course-2': new Date('2026-01-18T09:00:00Z'), // 1.5 days ago
   'course-3': new Date('2026-01-16T14:30:00Z'), // 3 days ago
-  'course-4': new Date('2026-01-14T08:00:00Z'), // 5 days ago
+  'repo-7': new Date('2026-01-14T08:00:00Z'), // 5 days ago
   // News
   'news-1': new Date('2026-01-19T06:00:00Z'), // 13 hours ago
   'news-2': new Date('2026-01-18T20:00:00Z'), // 23 hours ago
@@ -321,28 +321,28 @@ const mockContentUnshuffled: ContentCard[] = [
   {
     id: 'course-2',
     type: 'COURSE',
-    title: 'LLM Engineering: From Prototype to Production',
+    title: 'Developing LLM Applications with LangChain',
     source: {
       name: 'DataCamp',
       favicon: 'https://avatars.githubusercontent.com/u/6276968?s=200&v=4',
       url: 'https://datacamp.com',
       verified: true,
     },
-    imageUrl: '/images/generated/course-llm-engineering.png',
+    imageUrl: 'https://images.datacamp.com/image/upload/f_auto,q_auto/v1/blog/langchain-thumb.jpg',
     timestamp: TIMESTAMPS['course-2'],
-    duration: '6 hours',
+    duration: '3 hours',
     aiSummary: [
-      'Hands-on course covering RAG, fine-tuning, and prompt optimization',
-      'Build production-ready LLM apps with proper evaluation frameworks',
-      'Includes real-world case studies from industry practitioners',
+      'Build AI-powered applications using LLMs, prompts, chains, and agents',
+      'Covers tokenization, vector databases, and RAG memory functions',
+      'Intermediate course taught by Jonathan Bennion',
     ],
     xpReward: 18,
     saveCount: 3421,
     commentCount: 2,
     isSaved: true,
     isRead: false,
-    topics: ['llms', 'rag', 'mlops'],
-    externalUrl: 'https://www.datacamp.com/courses/llm-engineering',
+    topics: ['llms', 'rag', 'agents'],
+    externalUrl: 'https://www.datacamp.com/courses/developing-llm-applications-with-langchain',
   },
   {
     id: 'course-3',
@@ -371,22 +371,21 @@ const mockContentUnshuffled: ContentCard[] = [
     externalUrl: 'https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering/',
   },
   {
-    id: 'course-4',
-    type: 'COURSE',
-    title: 'MLOps Zoomcamp 2025',
+    id: 'repo-7',
+    type: 'REPO',
+    title: 'MLOps Zoomcamp - Free MLOps Course',
     source: {
-      name: 'DataTalks.Club',
-      favicon: 'https://datatalks.club/favicon.ico',
-      url: 'https://datatalks.club',
+      name: 'GitHub',
+      favicon: 'https://github.githubassets.com/favicons/favicon.svg',
+      url: 'https://github.com',
       verified: true,
     },
-    imageUrl: 'https://github.com/DataTalksClub/mlops-zoomcamp/raw/main/images/banner-2025.jpg',
-    timestamp: TIMESTAMPS['course-4'],
-    duration: '10 weeks',
+    imageUrl: 'https://github.com/DataTalksClub/mlops-zoomcamp/raw/main/images/banner.png',
+    timestamp: TIMESTAMPS['repo-7'],
     aiSummary: [
-      'Free comprehensive MLOps course with hands-on projects',
-      'Covers experiment tracking, model deployment, and monitoring',
-      'Community-driven with peer code reviews and weekly office hours',
+      '12.8k stars - free 10-week MLOps course with hands-on projects',
+      'Covers ML pipelines, model deployment, monitoring with MLflow/Prefect',
+      'Community-driven with weekly office hours and peer code reviews',
     ],
     xpReward: 20,
     saveCount: 2341,

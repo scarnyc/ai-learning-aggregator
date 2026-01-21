@@ -126,12 +126,12 @@
     {
       "id": "course-2",
       "type": "COURSE",
-      "title": "LLM Engineering: From Prototype to Production",
+      "title": "Developing LLM Applications with LangChain",
       "source": "DataCamp",
       "aiSummary": [
-        "Hands-on course covering RAG, fine-tuning, and prompt optimization",
-        "Build production-ready LLM apps with proper evaluation frameworks",
-        "Includes real-world case studies from industry practitioners"
+        "Build AI-powered applications using LLMs, prompts, chains, and agents",
+        "Covers tokenization, vector databases, and RAG memory functions",
+        "Intermediate course taught by Jonathan Bennion"
       ]
     },
     {
@@ -146,14 +146,14 @@
       ]
     },
     {
-      "id": "course-4",
-      "type": "COURSE",
-      "title": "MLOps Zoomcamp 2025",
-      "source": "DataTalks.Club",
+      "id": "repo-7",
+      "type": "REPO",
+      "title": "MLOps Zoomcamp - Free MLOps Course",
+      "source": "GitHub",
       "aiSummary": [
-        "Free comprehensive MLOps course with hands-on projects",
-        "Covers experiment tracking, model deployment, and monitoring",
-        "Community-driven with peer code reviews and weekly office hours"
+        "12.8k stars - free 10-week MLOps course with hands-on projects",
+        "Covers ML pipelines, model deployment, monitoring with MLflow/Prefect",
+        "Community-driven with weekly office hours and peer code reviews"
       ]
     },
     {
