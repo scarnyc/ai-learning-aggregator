@@ -16,8 +16,8 @@ function ProfileIcon({ size = 32, initial = 'W' }: { size?: number; initial?: st
       }}
     >
       <span
-        className="font-bold text-[var(--color-text-primary)]"
-        style={{ fontSize: size * 0.45 }}
+        className="font-extrabold text-[var(--color-text-primary)]"
+        style={{ fontSize: size * 0.5 }}
       >
         {initial}
       </span>
