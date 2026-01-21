@@ -134,7 +134,10 @@ export function ContentCard({ card, onSave, onClick }: ContentCardProps) {
             <span className="text-xs text-[var(--color-text-muted)] -ml-1">
               {card.commentCount}
             </span>
-            <IconButton size="sm" onClick={(e) => e.stopPropagation()}>
+            <IconButton size="sm" onClick={(e) => {
+              e.stopPropagation();
+              window.open(card.externalUrl, '_blank', 'noopener,noreferrer');
+            }}>
               <ExternalLinkIcon className="w-4 h-4" />
             </IconButton>
           </div>
