@@ -148,6 +148,8 @@ export function Sidebar({ onCreateClick }: SidebarProps) {
   const [showCreateMenu, setShowCreateMenu] = useState(false);
 
   const isActive = (href: string) => {
+    // When Create dropdown is open, no nav item is active
+    if (showCreateMenu) return false;
     if (href === '/') return pathname === '/';
     return pathname.startsWith(href);
   };
