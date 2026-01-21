@@ -89,7 +89,7 @@ The app uses React Context for shared state across pages.
 | `useSavedContent()` | Hook | Returns `{ content, savedContent, toggleSave, isSaved }` |
 
 **How it works:**
-- `content`: All 26 cards with current `isSaved` state
+- `content`: All 24 cards with current `isSaved` state
 - `savedContent`: Pre-filtered array of saved cards only
 - `toggleSave(id)`: Toggles save state, persists to localStorage
 - `isSaved(id)`: Check if specific card is saved
@@ -156,9 +156,11 @@ Custom algorithmic art generated with p5.js for cards without reliable external 
 | `tweet-behind-programmer.png` | Circuit nodes (purple/blue palette) |
 | `tweet-agent-definition.png` | Hierarchical nodes (green/cyan palette) |
 | `tweet-physical-turing.png` | Particle swarm (orange/green palette) |
+| `course-langchain-art.png` | Interconnected chains (green/cyan DataCamp palette) |
 
-**Interactive generator:** `/images/generated/tweet-art-generator.html?theme={name}`
-- Themes: `vibe-coding`, `behind-programmer`, `agent-definition`, `physical-turing`
+**Interactive generators:**
+- `/images/generated/tweet-art-generator.html?theme={name}` - Themes: `vibe-coding`, `behind-programmer`, `agent-definition`, `physical-turing`
+- `/images/generated/course-langchain-art.html` - LangChain course art
 
 ## Reference Materials
 
@@ -187,7 +189,7 @@ Custom algorithmic art generated with p5.js for cards without reliable external 
 - [x] Dependencies: react-masonry-css, motion, lucide-react
 - [x] Design tokens in `src/app/globals.css`
 - [x] Types: `src/types/` (content, user, board)
-- [x] Mock data: `src/data/` (25 cards, 12 topics, user, 6 boards)
+- [x] Mock data: `src/data/` (24 cards, 12 topics, user, 6 boards)
 - [x] UI primitives: Button, Badge, Avatar, IconButton
 - [x] Layout: Header, Sidebar (main nav only), PageLayout
 - [x] Feed: MasonryGrid, ContentCard with hover animations
@@ -204,6 +206,10 @@ Custom algorithmic art generated with p5.js for cards without reliable external 
 - [x] External link opens in new tab with security attributes
 - [x] Real URLs for all external content (videos, news, tweets)
 - [x] Generated algorithmic art for tweet cards and GPT-5.2 news
+- [x] MLOps Zoomcamp reclassified from COURSE to REPO (it's a GitHub repo)
+- [x] DataCamp course: real "Developing LLM Applications with LangChain" with algorithmic art
+- [x] DeepLearning.AI course URL fixed, using real social image
+- [x] Removed MIT Tech Review news card (invalid URL)
 
 ### Mock Data: Real External URLs
 
@@ -212,11 +218,11 @@ All `externalUrl` fields point to real, working URLs:
 | Type | Sources |
 |------|---------|
 | Videos | YouTube (Karpathy, Jeremy Howard) |
-| News | OpenAI blog (GPT-5.2), TechCrunch, MIT Tech Review |
+| News | OpenAI blog (GPT-5.2), TechCrunch |
 | Tweets | @karpathy, @simonw, @DrJimFan (real tweet IDs) |
 | Papers | arXiv (real paper IDs where available) |
-| Repos | GitHub (huggingface, langchain, openai, microsoft, vllm) |
-| Courses | Coursera, DataCamp, DeepLearning.AI, DataTalks.Club |
+| Repos | GitHub (huggingface, langchain, openai, microsoft, vllm, DataTalksClub/mlops-zoomcamp) |
+| Courses | Coursera, DataCamp, DeepLearning.AI |
 
 ---
 
