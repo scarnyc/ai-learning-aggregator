@@ -77,6 +77,28 @@ The prototype implements these core user flows:
 | Sidebar | Icon-only left nav (80px) with hover tooltips |
 | Header | Logo, search, streak counter, XP, user avatar |
 
+### State Management
+
+The app uses React Context for shared state across pages.
+
+**SavedContentContext** (`src/context/SavedContentContext.tsx`)
+
+| Export | Type | Description |
+|--------|------|-------------|
+| `SavedContentProvider` | Component | Wraps app in `layout.tsx` via `Providers.tsx` |
+| `useSavedContent()` | Hook | Returns `{ content, savedContent, toggleSave, isSaved }` |
+
+**How it works:**
+- `content`: All 26 cards with current `isSaved` state
+- `savedContent`: Pre-filtered array of saved cards only
+- `toggleSave(id)`: Toggles save state, persists to localStorage
+- `isSaved(id)`: Check if specific card is saved
+
+**localStorage persistence:**
+- Key: `ai-learning-saved-content`
+- Stores only IDs array (not full objects)
+- Hydration-safe with `isHydrated` flag to prevent SSR mismatch
+
 ### Sidebar Implementation
 
 The sidebar uses a Pinterest-inspired icon-only design:
@@ -147,6 +169,7 @@ The sidebar uses a Pinterest-inspired icon-only design:
 - [x] Sidebar icons redesigned with Pinterest-style custom SVGs (filled/outline states)
 - [x] Collections page with saved content display (`/collections` route)
 - [x] Sidebar navigation updated to use Next.js Link routing with `usePathname()`
+- [x] Bookmark save/unsave toggle with cross-page state sync (React Context + localStorage)
 ---
 
 ## Anti-Patterns to Avoid

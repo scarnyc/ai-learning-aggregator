@@ -1,24 +1,15 @@
 'use client';
 
-import { useState } from 'react';
 import { PageLayout } from '@/components/layout';
 import { ContentCard } from '@/components/feed';
 import { Button } from '@/components/ui';
-import { mockContent } from '@/data/mock-content';
+import { useSavedContent } from '@/context';
 import type { ContentCard as ContentCardType } from '@/types';
 
 export default function CollectionsPage() {
-  const [content, setContent] = useState(mockContent);
+  const { savedContent, toggleSave } = useSavedContent();
 
-  const savedContent = content.filter((card) => card.isSaved).slice(0, 5);
-
-  const handleSave = (id: string) => {
-    setContent((prev) =>
-      prev.map((card) =>
-        card.id === id ? { ...card, isSaved: !card.isSaved } : card
-      )
-    );
-  };
+  const displayedContent = savedContent.slice(0, 5);
 
   const handleCardClick = (card: ContentCardType) => {
     // TODO: Open detail modal in Phase 3
@@ -60,7 +51,7 @@ export default function CollectionsPage() {
       </div>
 
       {/* Content Grid or Empty State */}
-      {savedContent.length === 0 ? (
+      {displayedContent.length === 0 ? (
         <div className="text-center py-16">
           <p className="text-[var(--color-text-secondary)]">
             No saved ideas yet. Browse the feed and bookmark content you want to revisit.
@@ -68,11 +59,11 @@ export default function CollectionsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {savedContent.map((card) => (
+          {displayedContent.map((card) => (
             <ContentCard
               key={card.id}
               card={card}
-              onSave={handleSave}
+              onSave={toggleSave}
               onClick={handleCardClick}
             />
           ))}

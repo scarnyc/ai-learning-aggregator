@@ -1,21 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import { PageLayout } from '@/components/layout';
 import { MasonryGrid, ContentCard } from '@/components/feed';
-import { mockContent } from '@/data/mock-content';
+import { useSavedContent } from '@/context';
 import type { ContentCard as ContentCardType } from '@/types';
 
 export default function Home() {
-  const [content, setContent] = useState(mockContent);
-
-  const handleSave = (id: string) => {
-    setContent((prev) =>
-      prev.map((card) =>
-        card.id === id ? { ...card, isSaved: !card.isSaved } : card
-      )
-    );
-  };
+  const { content, toggleSave } = useSavedContent();
 
   const handleCardClick = (card: ContentCardType) => {
     // TODO: Open detail modal in Phase 3
@@ -40,7 +31,7 @@ export default function Home() {
           <ContentCard
             key={card.id}
             card={card}
-            onSave={handleSave}
+            onSave={toggleSave}
             onClick={handleCardClick}
           />
         ))}
