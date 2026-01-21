@@ -126,16 +126,16 @@ export function ContentCard({ card, onSave, onClick }: ContentCardProps) {
               }}
               className={card.isSaved ? 'text-[var(--color-primary)]' : ''}
             >
-              <BookmarkIcon className="w-5 h-5" filled={card.isSaved} />
+              <BookmarkIcon className="w-4 h-4" filled={card.isSaved} />
             </IconButton>
             <IconButton size="sm" onClick={(e) => e.stopPropagation()}>
-              <CommentIcon className="w-5 h-5" />
+              <CommentIcon className="w-4 h-4" />
             </IconButton>
             <span className="text-xs text-[var(--color-text-muted)] -ml-1">
               {card.commentCount}
             </span>
             <IconButton size="sm" onClick={(e) => e.stopPropagation()}>
-              <ExternalLinkIcon className="w-5 h-5" />
+              <ExternalLinkIcon className="w-4 h-4" />
             </IconButton>
           </div>
         </div>
