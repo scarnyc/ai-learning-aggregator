@@ -134,7 +134,7 @@ function CreateIcon({ className, filled }: IconProps) {
 const mainNavItems = [
   { id: 'home', label: 'Home', icon: HomeIcon },
   { id: 'explore', label: 'Explore', icon: ExploreIcon },
-  { id: 'collections', label: 'Collections', icon: CollectionsIcon },
+  { id: 'collections', label: 'My Collections', icon: CollectionsIcon },
 ];
 
 interface SidebarProps {
