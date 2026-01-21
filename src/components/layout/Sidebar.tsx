@@ -219,19 +219,19 @@ export function Sidebar({ onCreateClick }: SidebarProps) {
                   className="w-full px-4 py-2.5 text-left text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
                   onClick={() => {
                     setShowCreateMenu(false);
-                    // TODO: Handle create pin action
+                    // TODO: Handle create collection action
                   }}
                 >
-                  Create Pin
+                  Create Collection
                 </button>
                 <button
                   className="w-full px-4 py-2.5 text-left text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
                   onClick={() => {
                     setShowCreateMenu(false);
-                    // TODO: Handle create board action
+                    // TODO: Handle create track action
                   }}
                 >
-                  Create Board
+                  Create Track
                 </button>
               </div>
             </>
