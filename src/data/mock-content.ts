@@ -37,7 +37,7 @@ const TIMESTAMPS = {
   'tweet-4': new Date('2026-01-15T13:00:00Z'), // 4 days ago
 } as const;
 
-export const mockContent: ContentCard[] = [
+const mockContentUnshuffled: ContentCard[] = [
   // PAPERS
   {
     id: 'paper-1',
@@ -709,6 +709,30 @@ export const mockContent: ContentCard[] = [
   },
 ];
 
+// Seeded shuffle for deterministic randomization (avoids SSR/client mismatch)
+function seededShuffle<T>(array: T[], seed: number): T[] {
+  const shuffled = [...array];
+  let currentIndex = shuffled.length;
+
+  // Simple seeded random number generator
+  const seededRandom = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+
+  while (currentIndex > 0) {
+    const randomIndex = Math.floor(seededRandom() * currentIndex);
+    currentIndex--;
+    [shuffled[currentIndex], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[currentIndex]];
+  }
+
+  return shuffled;
+}
+
+// Shuffle cards with a fixed seed for consistent ordering
+const shuffledContent = seededShuffle(mockContentUnshuffled, 42);
+export { shuffledContent as mockContent };
+
 // Search suggestions
 export const mockSearchSuggestions: SearchSuggestion[] = [
   {
@@ -771,40 +795,40 @@ export const mockSearchSuggestions: SearchSuggestion[] = [
 
 // Helper functions
 export const getContentByType = (type: ContentType): ContentCard[] => {
-  return mockContent.filter((item) => item.type === type);
+  return shuffledContent.filter((item) => item.type === type);
 };
 
 export const getContentByTopic = (topicId: string): ContentCard[] => {
-  return mockContent.filter((item) => item.topics.includes(topicId));
+  return shuffledContent.filter((item) => item.topics.includes(topicId));
 };
 
 export const getSavedContent = (): ContentCard[] => {
-  return mockContent.filter((item) => item.isSaved);
+  return shuffledContent.filter((item) => item.isSaved);
 };
 
 export const getUnreadContent = (): ContentCard[] => {
-  return mockContent.filter((item) => !item.isRead);
+  return shuffledContent.filter((item) => !item.isRead);
 };
 
 export const getContentById = (id: string): ContentCard | undefined => {
-  return mockContent.find((item) => item.id === id);
+  return shuffledContent.find((item) => item.id === id);
 };
 
 export const getTrendingContent = (limit: number = 10): ContentCard[] => {
-  return [...mockContent]
+  return [...shuffledContent]
     .sort((a, b) => b.saveCount - a.saveCount)
     .slice(0, limit);
 };
 
 export const getRecentContent = (limit: number = 10): ContentCard[] => {
-  return [...mockContent]
+  return [...shuffledContent]
     .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
     .slice(0, limit);
 };
 
 export const searchContent = (query: string): ContentCard[] => {
   const lowerQuery = query.toLowerCase();
-  return mockContent.filter(
+  return shuffledContent.filter(
     (item) =>
       item.title.toLowerCase().includes(lowerQuery) ||
       item.aiSummary.some((s) => s.toLowerCase().includes(lowerQuery)) ||
