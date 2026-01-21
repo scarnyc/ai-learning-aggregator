@@ -95,29 +95,17 @@ function ExploreIcon({ className, filled }: IconProps) {
   );
 }
 
-// Collections icon - two vertical rounded rectangles side by side
+// Collections icon - bookmark shape (matches cards)
 function CollectionsIcon({ className, filled }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className}>
-      <rect
-        x="3"
-        y="3"
-        width="7"
-        height="18"
-        rx="2"
+      <path
+        d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"
         fill={filled ? 'currentColor' : 'none'}
         stroke="currentColor"
         strokeWidth={2}
-      />
-      <rect
-        x="14"
-        y="3"
-        width="7"
-        height="18"
-        rx="2"
-        fill={filled ? 'currentColor' : 'none'}
-        stroke="currentColor"
-        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
