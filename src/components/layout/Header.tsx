@@ -40,7 +40,7 @@ export function Header() {
         {/* Search Bar - Pinterest style pill */}
         <div className="flex-1 max-w-2xl mx-auto">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-muted)]" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--color-text-muted)]" strokeWidth={2.5} />
             <input
               type="text"
               placeholder="Search"
