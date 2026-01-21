@@ -22,7 +22,7 @@ export function Avatar({ src, alt, size = 'md', fallback, className }: AvatarPro
     return (
       <div
         className={cn(
-          'rounded-full bg-[var(--color-primary)] flex items-center justify-center text-white font-medium',
+          'rounded-full bg-[var(--color-primary)] flex items-center justify-center text-white font-semibold',
           sizeClassName,
           className
         )}
