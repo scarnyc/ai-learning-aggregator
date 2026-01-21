@@ -145,6 +145,22 @@ Card action icons use custom SVGs matching sidebar style (not Lucide):
 - `w-4 h-4` size with `text-[var(--color-text-primary)]`
 - `focus-visible:ring-2` (not `focus:`) to avoid click ring on mouse users
 
+### Header Gamification Icons
+
+Custom SVG icons for streak and XP display in the header:
+
+| Component | File | Description |
+|-----------|------|-------------|
+| `StreakIcon` | `src/components/ui/StreakIcon.tsx` | Fire/flame icon (🔥) with orange fill |
+| `GemIcon` | `src/components/ui/GemIcon.tsx` | Diamond icon (💎) with blue fill |
+
+**Icon styling (matches app's outline-based style):**
+- `viewBox="0 0 24 24"` coordinate space
+- `strokeWidth={2}` thick black outline
+- `stroke="#111111"` dark outline color
+- `strokeLinecap="round"` and `strokeLinejoin="round"` for smooth corners
+- Colored fills: `#FF9600` (orange/fire), `#1CB0F6` (blue/gem)
+
 ### Generated Images
 
 Custom algorithmic art generated with p5.js for cards without reliable external images:
@@ -210,6 +226,7 @@ Custom algorithmic art generated with p5.js for cards without reliable external 
 - [x] DataCamp course: real "Developing LLM Applications with LangChain" with algorithmic art
 - [x] DeepLearning.AI course URL fixed, using real social image
 - [x] Removed MIT Tech Review news card (invalid URL)
+- [x] Streak (fire) and XP (gem) icons redesigned with thick black outlines + colored fills
 
 ### Mock Data: Real External URLs
 
