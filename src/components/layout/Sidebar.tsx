@@ -228,15 +228,6 @@ export function Sidebar({ onCreateClick }: SidebarProps) {
                   className="w-full px-4 py-2.5 text-left text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
                   onClick={() => {
                     setShowCreateMenu(false);
-                    // TODO: Handle create post action
-                  }}
-                >
-                  Create Post
-                </button>
-                <button
-                  className="w-full px-4 py-2.5 text-left text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
-                  onClick={() => {
-                    setShowCreateMenu(false);
                     // TODO: Handle create track action
                   }}
                 >
