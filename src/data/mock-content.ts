@@ -786,3 +786,17 @@ export const searchContent = (query: string): ContentCard[] => {
 export const getTrendingSuggestions = (): SearchSuggestion[] => {
   return mockSearchSuggestions.filter((s) => s.trending);
 };
+
+// Get content by type, sorted by saveCount (trending)
+export const getTrendingByType = (type: ContentType): ContentCard[] => {
+  return shuffledContent
+    .filter((item) => item.type === type)
+    .sort((a, b) => b.saveCount - a.saveCount);
+};
+
+// Get content by type, sorted by timestamp (newest first)
+export const getRecentByType = (type: ContentType): ContentCard[] => {
+  return shuffledContent
+    .filter((item) => item.type === type)
+    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+};

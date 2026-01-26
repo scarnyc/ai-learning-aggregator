@@ -52,7 +52,7 @@ Uses 8px base unit grid. Border radius: 6px (sm), 10px (md), 16px (lg).
 |-------|------|-------------|
 | `/` | Home | Main feed with MasonryGrid, "Picks for you" header |
 | `/collections` | Collections | Saved items (isSaved: true), single-row grid, max 5 items |
-| `/explore` | Explore | (placeholder - not yet implemented) |
+| `/explore` | Explore | Category carousels: Trending Tweets, Latest News, Trending Repos, New Papers, New Videos, New Courses |
 
 ## Architecture
 
@@ -71,6 +71,8 @@ The prototype implements these core user flows:
 |-----------|-------------|
 | ContentCard | Variable-height card with image, title, source, actions (custom SVG icons matching sidebar style) |
 | MasonryGrid | Pinterest-style variable-height grid layout |
+| ContentCarousel | Horizontal scrolling carousel with arrow navigation (for Explore page) |
+| CarouselArrowButton | Circular 40x40px arrow button with Framer Motion fade animation |
 | SearchBar | Full-width with visual autocomplete dropdown |
 | SaveModal | Board picker with create new board option |
 | DetailModal | Split-panel with content + AI explanation |
@@ -129,6 +131,32 @@ The sidebar uses a Pinterest-inspired icon-only design:
 **Key CSS classes on `<aside>`:**
 - `overflow-visible` - allows tooltips to render outside sidebar bounds
 - `z-40` - elevates stacking context above main content
+
+### ContentCarousel Component
+
+Horizontal scrolling carousel for category sections on the Explore page.
+
+**File:** `src/components/feed/ContentCarousel.tsx`
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `title` | `string` | Section header text |
+| `items` | `ContentCard[]` | Cards to display |
+| `onSave` | `(id: string) => void` | Save toggle callback |
+| `onCardClick` | `(card: ContentCard) => void` | Card click handler |
+
+**Features:**
+- Horizontal scroll with `scroll-snap-type: x mandatory`
+- Hidden scrollbar (cross-browser: `-webkit-scrollbar`, `scrollbar-width`)
+- Left/right gradient fades indicating more content
+- Arrow buttons that show/hide based on scroll position
+- `ResizeObserver` for responsive arrow visibility
+- Fixed 280px card width with `flex-shrink-0`
+
+**Arrow Button Component:** `src/components/ui/CarouselArrowButton.tsx`
+- 40x40px circular button with `shadow-lg`
+- Framer Motion `AnimatePresence` for fade in/out
+- Lucide `ChevronLeft`/`ChevronRight` icons
 
 ### ContentCard Icons
 
@@ -227,6 +255,10 @@ Custom algorithmic art generated with p5.js for cards without reliable external 
 - [x] DeepLearning.AI course URL fixed, using real social image
 - [x] Removed MIT Tech Review news card (invalid URL)
 - [x] Streak (fire) and XP (gem) icons redesigned with thick black outlines + colored fills
+- [x] Explore page with 6 horizontal carousel sections (Trending Tweets, Latest News, Trending Repos, New Papers, New Videos, New Courses)
+- [x] ContentCarousel component with scroll-snap, hidden scrollbar, and fade-in/out arrow buttons
+- [x] CarouselArrowButton component with Framer Motion animations
+- [x] Data helpers: `getTrendingByType()` and `getRecentByType()` for category filtering
 
 ### Mock Data: Real External URLs
 
