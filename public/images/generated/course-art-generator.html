@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Course Art Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            background: #0a0a1a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        #canvas-container { border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 700px;
+            margin-bottom: 15px;
+        }
+        .theme-btn {
+            padding: 8px 16px;
+            border: 2px solid #4a9eff;
+            background: transparent;
+            color: #4a9eff;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .theme-btn:hover {
+            background: #4a9eff;
+            color: #0a0a1a;
+        }
+        .theme-btn.active {
+            background: #4a9eff;
+            color: #0a0a1a;
+        }
+        .download-btn {
+            padding: 8px 20px;
+            border: 2px solid #10b981;
+            background: #10b981;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .download-btn:hover {
+            background: #059669;
+            border-color: #059669;
+        }
+        .instructions {
+            color: #666;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div class="controls">
+        <button class="theme-btn" onclick="switchTheme('fastai')">Fast.ai</button>
+        <button class="theme-btn" onclick="switchTheme('hf-nlp')">HuggingFace NLP</button>
+        <button class="theme-btn" onclick="switchTheme('google-mlcc')">Google MLCC</button>
+        <button class="theme-btn" onclick="switchTheme('stanford-cs229')">Stanford CS229</button>
+        <button class="theme-btn" onclick="switchTheme('mit-6s191')">MIT 6.S191</button>
+        <button class="theme-btn" onclick="switchTheme('wandb-mlops')">W&B MLOps</button>
+        <button class="theme-btn" onclick="switchTheme('fsdl')">FSDL</button>
+        <button class="download-btn" onclick="downloadPNG()">Download PNG</button>
+    </div>
+    <div class="instructions">Click a theme button, wait for animation to settle, then download</div>
+    <script>
+        let currentTheme = 'fastai';
+        // Theme switching and download functions
+        function switchTheme(newTheme) {
+            currentTheme = newTheme;
+            // Update URL without reload
+            const url = new URL(window.location);
+            url.searchParams.set('theme', newTheme);
+            window.history.pushState({}, '', url);
+            // Reload to reinitialize with new theme
+            location.reload();
+        }
+
+        function downloadPNG() {
+            const filename = `course-${currentTheme}.png`;
+            saveCanvas(filename.replace('.png', ''), 'png');
+        }
+
+        // Get theme from URL: ?theme=fastai
+        const urlParams = new URLSearchParams(window.location.search);
+        const theme = urlParams.get('theme') || 'fastai';
+        currentTheme = theme;
+
+        // Update active button state
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.textContent.toLowerCase().includes(theme.split('-')[0]) ||
+                    (theme === 'hf-nlp' && btn.textContent.includes('HuggingFace')) ||
+                    (theme === 'google-mlcc' && btn.textContent.includes('Google')) ||
+                    (theme === 'stanford-cs229' && btn.textContent.includes('Stanford')) ||
+                    (theme === 'mit-6s191' && btn.textContent.includes('MIT')) ||
+                    (theme === 'wandb-mlops' && btn.textContent.includes('W&B')) ||
+                    (theme === 'fsdl' && btn.textContent.includes('FSDL'))) {
+                    btn.classList.add('active');
+                }
+            });
+        });
+
+        const themes = {
+            'fastai': {
+                // Fast.ai: Purple/magenta educational, flowing knowledge streams
+                seed: 2021,
+                colors: ['#7C3AED', '#A855F7', '#C084FC', '#E879F9', '#F0ABFC'],
+                bg: [25, 10, 35],
+                style: 'knowledge-flow',
+                accent: '#A855F7'
+            },
+            'hf-nlp': {
+                // Hugging Face: Yellow/orange, token blocks floating
+                seed: 1701,
+                colors: ['#FFD21E', '#FF9D00', '#FF6B00', '#FFAB40', '#FFE066'],
+                bg: [20, 15, 10],
+                style: 'tokens',
+                accent: '#FFD21E'
+            },
+            'google-mlcc': {
+                // Google: Multi-color, accessible geometric shapes
+                seed: 4885,
+                colors: ['#4285F4', '#34A853', '#FBBC05', '#EA4335', '#00BCD4'],
+                bg: [245, 245, 245],
+                style: 'geometric',
+                accent: '#4285F4',
+                lightMode: true
+            },
+            'stanford-cs229': {
+                // Stanford: Cardinal red, academic neural patterns
+                seed: 1891,
+                colors: ['#8C1515', '#B83A4B', '#820000', '#FF6B6B', '#FFB6B6'],
+                bg: [15, 8, 10],
+                style: 'academic-network',
+                accent: '#8C1515'
+            },
+            'mit-6s191': {
+                // MIT: MIT red/gray, deep neural network layers
+                seed: 1861,
+                colors: ['#A31F34', '#8A8B8C', '#FF4444', '#C7C8CA', '#FFFFFF'],
+                bg: [10, 10, 15],
+                style: 'deep-layers',
+                accent: '#A31F34'
+            },
+            'wandb-mlops': {
+                // Weights & Biases: Yellow/purple, experiment tracking lines
+                seed: 2020,
+                colors: ['#FFBE00', '#7C5AC6', '#FF9D00', '#9D7FD1', '#FFE066'],
+                bg: [15, 12, 25],
+                style: 'experiments',
+                accent: '#FFBE00'
+            },
+            'fsdl': {
+                // Full Stack Deep Learning: Production flow, deployment pipeline
+                seed: 2019,
+                colors: ['#3B82F6', '#10B981', '#8B5CF6', '#F59E0B', '#EC4899'],
+                bg: [12, 18, 25],
+                style: 'pipeline',
+                accent: '#3B82F6'
+            }
+        };
+
+        const config = themes[theme] || themes['fastai'];
+        let particles = [];
+        let nodes = [];
+        let layers = [];
+        let experiments = [];
+        let stages = [];
+        let tokens = [];
+        let shapes = [];
+        let time = 0;
+
+        function setup() {
+            let canvas = createCanvas(600, 400);
+            canvas.parent('canvas-container');
+            colorMode(RGB, 255, 255, 255, 100);
+            randomSeed(config.seed);
+            noiseSeed(config.seed);
+
+            if (config.style === 'knowledge-flow') initKnowledgeFlow();
+            else if (config.style === 'tokens') initTokens();
+            else if (config.style === 'geometric') initGeometric();
+            else if (config.style === 'academic-network') initAcademicNetwork();
+            else if (config.style === 'deep-layers') initDeepLayers();
+            else if (config.style === 'experiments') initExperiments();
+            else if (config.style === 'pipeline') initPipeline();
+
+            drawBackground();
+        }
+
+        function drawBackground() {
+            if (config.lightMode) {
+                background(config.bg[0], config.bg[1], config.bg[2]);
+                // Subtle grid for light mode
+                stroke(0, 0, 0, 5);
+                strokeWeight(1);
+                for (let x = 0; x < width; x += 30) {
+                    line(x, 0, x, height);
+                }
+                for (let y = 0; y < height; y += 30) {
+                    line(0, y, width, y);
+                }
+            } else {
+                background(config.bg[0], config.bg[1], config.bg[2]);
+                // Gradient overlay
+                for (let y = 0; y < height; y++) {
+                    let alpha = map(y, 0, height, 0, 20);
+                    stroke(255, 255, 255, alpha * 0.1);
+                    line(0, y, width, y);
+                }
+            }
+        }
+
+        // === FAST.AI: Knowledge Flow (flowing streams of learning) ===
+        function initKnowledgeFlow() {
+            particles = [];
+            for (let i = 0; i < 120; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: 0,
+                    vy: 0,
+                    trail: [],
+                    color: color(config.colors[floor(random(config.colors.length))]),
+                    phase: random(TWO_PI),
+                    speed: random(1.5, 2.5)
+                });
+            }
+            // Add larger "knowledge orbs"
+            for (let i = 0; i < 8; i++) {
+                nodes.push({
+                    x: random(100, width - 100),
+                    y: random(80, height - 80),
+                    size: random(20, 40),
+                    pulse: random(TWO_PI),
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+        }
+
+        function drawKnowledgeFlow() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            // Draw knowledge orbs (attract particles)
+            for (let n of nodes) {
+                let pulse = (sin(time * 1.5 + n.pulse) + 1) / 2;
+                noStroke();
+                fill(red(n.color), green(n.color), blue(n.color), 8);
+                ellipse(n.x, n.y, n.size * 3 + pulse * 20, n.size * 3 + pulse * 20);
+                fill(red(n.color), green(n.color), blue(n.color), 25);
+                ellipse(n.x, n.y, n.size * 1.5 + pulse * 8, n.size * 1.5 + pulse * 8);
+                fill(red(n.color), green(n.color), blue(n.color), 50);
+                ellipse(n.x, n.y, n.size + pulse * 4, n.size + pulse * 4);
+                fill(255, 255, 255, 40 + pulse * 30);
+                ellipse(n.x, n.y, n.size * 0.3, n.size * 0.3);
+            }
+
+            for (let p of particles) {
+                // Flow field with attraction to nodes
+                let angle = noise(p.x * 0.006, p.y * 0.006, time * 0.2) * TWO_PI * 2;
+
+                // Add attraction to nearest node
+                let minDist = Infinity;
+                let nearestNode = null;
+                for (let n of nodes) {
+                    let d = dist(p.x, p.y, n.x, n.y);
+                    if (d < minDist) {
+                        minDist = d;
+                        nearestNode = n;
+                    }
+                }
+                if (nearestNode && minDist < 150) {
+                    let attraction = atan2(nearestNode.y - p.y, nearestNode.x - p.x);
+                    let strength = map(minDist, 0, 150, 0.5, 0);
+                    angle = lerp(angle, attraction, strength);
+                }
+
+                p.vx = cos(angle) * p.speed;
+                p.vy = sin(angle) * p.speed;
+                p.x += p.vx;
+                p.y += p.vy;
+
+                p.trail.push({x: p.x, y: p.y});
+                if (p.trail.length > 25) p.trail.shift();
+
+                // Wrap
+                if (p.x < 0) p.x = width;
+                if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height;
+                if (p.y > height) p.y = 0;
+
+                // Draw trail
+                noFill();
+                beginShape();
+                for (let i = 0; i < p.trail.length; i++) {
+                    let alpha = map(i, 0, p.trail.length, 0, 55);
+                    stroke(red(p.color), green(p.color), blue(p.color), alpha);
+                    strokeWeight(map(i, 0, p.trail.length, 0.5, 2.5));
+                    vertex(p.trail[i].x, p.trail[i].y);
+                }
+                endShape();
+
+                noStroke();
+                fill(red(p.color), green(p.color), blue(p.color), 50);
+                ellipse(p.x, p.y, 6, 6);
+                fill(255, 255, 255, 60);
+                ellipse(p.x, p.y, 2, 2);
+            }
+        }
+
+        // === HUGGING FACE NLP: Token blocks floating ===
+        function initTokens() {
+            tokens = [];
+            for (let i = 0; i < 40; i++) {
+                tokens.push({
+                    x: random(50, width - 50),
+                    y: random(50, height - 50),
+                    w: random(30, 80),
+                    h: random(20, 35),
+                    rotation: random(-0.2, 0.2),
+                    vx: random(-0.3, 0.3),
+                    vy: random(-0.3, 0.3),
+                    vr: random(-0.005, 0.005),
+                    color: color(config.colors[floor(random(config.colors.length))]),
+                    phase: random(TWO_PI)
+                });
+            }
+            // Add connecting lines (attention connections)
+            for (let t of tokens) {
+                t.connections = [];
+                for (let other of tokens) {
+                    if (t !== other && random() < 0.15) {
+                        t.connections.push(other);
+                    }
+                }
+            }
+        }
+
+        function drawTokens() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 15);
+            rect(0, 0, width, height);
+
+            // Draw attention connections
+            for (let t of tokens) {
+                for (let conn of t.connections) {
+                    let pulse = (sin(time * 2 + t.phase) + 1) / 2;
+                    stroke(red(t.color), green(t.color), blue(t.color), 15 + pulse * 15);
+                    strokeWeight(1);
+                    // Curved bezier connection
+                    noFill();
+                    let midX = (t.x + conn.x) / 2;
+                    let midY = (t.y + conn.y) / 2 - 30;
+                    bezier(t.x, t.y, midX, midY, midX, midY, conn.x, conn.y);
+                }
+            }
+
+            // Draw tokens
+            for (let t of tokens) {
+                t.x += t.vx + sin(time + t.phase) * 0.3;
+                t.y += t.vy + cos(time * 0.8 + t.phase) * 0.3;
+                t.rotation += t.vr;
+
+                // Soft bounds
+                if (t.x < 40 || t.x > width - 40) t.vx *= -1;
+                if (t.y < 40 || t.y > height - 40) t.vy *= -1;
+                t.x = constrain(t.x, 30, width - 30);
+                t.y = constrain(t.y, 30, height - 30);
+
+                let pulse = (sin(time * 1.5 + t.phase) + 1) / 2;
+
+                push();
+                translate(t.x, t.y);
+                rotate(t.rotation);
+
+                // Glow
+                noStroke();
+                fill(red(t.color), green(t.color), blue(t.color), 10);
+                rect(-t.w/2 - 8, -t.h/2 - 8, t.w + 16, t.h + 16, 8);
+
+                // Token block
+                fill(red(t.color), green(t.color), blue(t.color), 40 + pulse * 20);
+                rect(-t.w/2, -t.h/2, t.w, t.h, 6);
+
+                // Inner highlight
+                fill(255, 255, 255, 20 + pulse * 15);
+                rect(-t.w/2 + 4, -t.h/2 + 4, t.w - 8, t.h/3, 3);
+
+                // Text placeholder lines
+                fill(255, 255, 255, 30);
+                rect(-t.w/2 + 6, t.h/6, t.w * 0.6, 3, 1);
+
+                pop();
+            }
+        }
+
+        // === GOOGLE MLCC: Accessible geometric shapes ===
+        function initGeometric() {
+            shapes = [];
+            // Create a mix of shapes
+            for (let i = 0; i < 25; i++) {
+                shapes.push({
+                    x: random(80, width - 80),
+                    y: random(60, height - 60),
+                    size: random(30, 70),
+                    type: floor(random(4)), // 0: circle, 1: square, 2: triangle, 3: hexagon
+                    color: color(config.colors[i % config.colors.length]),
+                    rotation: random(TWO_PI),
+                    vr: random(-0.01, 0.01),
+                    phase: random(TWO_PI),
+                    vx: random(-0.2, 0.2),
+                    vy: random(-0.2, 0.2)
+                });
+            }
+        }
+
+        function drawGeometric() {
+            // Light background fade
+            noStroke();
+            fill(245, 245, 245, 30);
+            rect(0, 0, width, height);
+
+            // Draw connecting lines between nearby shapes
+            stroke(0, 0, 0, 8);
+            strokeWeight(1);
+            for (let i = 0; i < shapes.length; i++) {
+                for (let j = i + 1; j < shapes.length; j++) {
+                    let d = dist(shapes[i].x, shapes[i].y, shapes[j].x, shapes[j].y);
+                    if (d < 150) {
+                        line(shapes[i].x, shapes[i].y, shapes[j].x, shapes[j].y);
+                    }
+                }
+            }
+
+            for (let s of shapes) {
+                s.x += s.vx + sin(time + s.phase) * 0.2;
+                s.y += s.vy + cos(time * 0.7 + s.phase) * 0.2;
+                s.rotation += s.vr;
+
+                if (s.x < 60 || s.x > width - 60) s.vx *= -1;
+                if (s.y < 50 || s.y > height - 50) s.vy *= -1;
+                s.x = constrain(s.x, 40, width - 40);
+                s.y = constrain(s.y, 30, height - 30);
+
+                let pulse = (sin(time * 1.2 + s.phase) + 1) / 2;
+                let sz = s.size + pulse * 8;
+
+                push();
+                translate(s.x, s.y);
+                rotate(s.rotation);
+
+                // Shadow
+                noStroke();
+                fill(0, 0, 0, 10);
+                if (s.type === 0) ellipse(3, 3, sz, sz);
+                else if (s.type === 1) rect(-sz/2 + 3, -sz/2 + 3, sz, sz, 6);
+
+                // Shape fill
+                fill(red(s.color), green(s.color), blue(s.color), 85);
+                stroke(red(s.color), green(s.color), blue(s.color));
+                strokeWeight(2);
+
+                if (s.type === 0) {
+                    ellipse(0, 0, sz, sz);
+                } else if (s.type === 1) {
+                    rect(-sz/2, -sz/2, sz, sz, 6);
+                } else if (s.type === 2) {
+                    triangle(0, -sz/2, -sz/2, sz/2, sz/2, sz/2);
+                } else {
+                    // Hexagon
+                    beginShape();
+                    for (let a = 0; a < 6; a++) {
+                        let angle = TWO_PI / 6 * a - PI/2;
+                        vertex(cos(angle) * sz/2, sin(angle) * sz/2);
+                    }
+                    endShape(CLOSE);
+                }
+
+                // Inner highlight
+                noStroke();
+                fill(255, 255, 255, 40);
+                if (s.type === 0) ellipse(-sz/6, -sz/6, sz/3, sz/3);
+                else if (s.type === 1) ellipse(-sz/4, -sz/4, sz/3, sz/3);
+
+                pop();
+            }
+        }
+
+        // === STANFORD CS229: Academic neural network ===
+        function initAcademicNetwork() {
+            nodes = [];
+            // Create academic-style layered network
+            let layerCount = 4;
+            let nodesPerLayer = [4, 6, 6, 3];
+
+            for (let l = 0; l < layerCount; l++) {
+                let x = map(l, 0, layerCount - 1, 100, width - 100);
+                for (let n = 0; n < nodesPerLayer[l]; n++) {
+                    let y = map(n, 0, nodesPerLayer[l] - 1, 80, height - 80);
+                    if (nodesPerLayer[l] === 1) y = height / 2;
+                    nodes.push({
+                        x: x,
+                        y: y,
+                        layer: l,
+                        index: n,
+                        size: 18,
+                        color: color(config.colors[l % config.colors.length]),
+                        pulse: random(TWO_PI)
+                    });
+                }
+            }
+        }
+
+        function drawAcademicNetwork() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 10);
+            rect(0, 0, width, height);
+
+            // Draw connections between layers
+            for (let n of nodes) {
+                for (let other of nodes) {
+                    if (other.layer === n.layer + 1) {
+                        let pulse = (sin(time * 2 + n.pulse + other.pulse) + 1) / 2;
+
+                        // Animated data flow
+                        let flowPos = (time * 0.5 + n.pulse) % 1;
+                        let flowX = lerp(n.x, other.x, flowPos);
+                        let flowY = lerp(n.y, other.y, flowPos);
+
+                        stroke(red(n.color), green(n.color), blue(n.color), 20 + pulse * 15);
+                        strokeWeight(1);
+                        line(n.x, n.y, other.x, other.y);
+
+                        // Flow particle
+                        noStroke();
+                        fill(255, 255, 255, 50);
+                        ellipse(flowX, flowY, 4, 4);
+                    }
+                }
+            }
+
+            // Draw nodes
+            for (let n of nodes) {
+                let pulse = (sin(time * 1.5 + n.pulse) + 1) / 2;
+                let sz = n.size + pulse * 6;
+
+                noStroke();
+                // Outer glow
+                fill(red(n.color), green(n.color), blue(n.color), 15);
+                ellipse(n.x, n.y, sz * 2.5, sz * 2.5);
+
+                // Ring
+                stroke(red(n.color), green(n.color), blue(n.color), 60);
+                strokeWeight(2);
+                noFill();
+                ellipse(n.x, n.y, sz * 1.3, sz * 1.3);
+
+                // Core
+                noStroke();
+                fill(red(n.color), green(n.color), blue(n.color), 70);
+                ellipse(n.x, n.y, sz, sz);
+
+                // Bright center
+                fill(255, 255, 255, 50 + pulse * 30);
+                ellipse(n.x, n.y, sz * 0.35, sz * 0.35);
+            }
+
+            // Add subtle mathematical notation feel
+            stroke(255, 255, 255, 10);
+            strokeWeight(1);
+            for (let i = 0; i < 10; i++) {
+                let y = 30 + i * 35;
+                line(20, y, 40, y);
+            }
+        }
+
+        // === MIT 6.S191: Deep neural network layers ===
+        function initDeepLayers() {
+            layers = [];
+            let layerCount = 8;
+            for (let i = 0; i < layerCount; i++) {
+                let x = map(i, 0, layerCount - 1, 60, width - 60);
+                layers.push({
+                    x: x,
+                    neurons: floor(random(8, 16)),
+                    color: color(config.colors[i % config.colors.length]),
+                    phase: random(TWO_PI)
+                });
+            }
+        }
+
+        function drawDeepLayers() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            // Draw layer connections
+            for (let i = 0; i < layers.length - 1; i++) {
+                let l1 = layers[i];
+                let l2 = layers[i + 1];
+
+                for (let n1 = 0; n1 < l1.neurons; n1++) {
+                    let y1 = map(n1, 0, l1.neurons - 1, 50, height - 50);
+                    for (let n2 = 0; n2 < l2.neurons; n2++) {
+                        let y2 = map(n2, 0, l2.neurons - 1, 50, height - 50);
+                        let pulse = (sin(time * 2 + l1.phase + n1 * 0.3) + 1) / 2;
+
+                        stroke(red(l1.color), green(l1.color), blue(l1.color), 8 + pulse * 8);
+                        strokeWeight(0.5);
+                        line(l1.x, y1, l2.x, y2);
+                    }
+                }
+            }
+
+            // Draw neurons
+            for (let l of layers) {
+                for (let n = 0; n < l.neurons; n++) {
+                    let y = map(n, 0, l.neurons - 1, 50, height - 50);
+                    let pulse = (sin(time * 1.8 + l.phase + n * 0.5) + 1) / 2;
+
+                    noStroke();
+                    // Glow
+                    fill(red(l.color), green(l.color), blue(l.color), 15);
+                    ellipse(l.x, y, 20 + pulse * 8, 20 + pulse * 8);
+
+                    // Core
+                    fill(red(l.color), green(l.color), blue(l.color), 50 + pulse * 25);
+                    ellipse(l.x, y, 10 + pulse * 4, 10 + pulse * 4);
+
+                    // Center
+                    fill(255, 255, 255, 40 + pulse * 30);
+                    ellipse(l.x, y, 4, 4);
+                }
+            }
+
+            // Add "6.S191" inspired grid lines
+            stroke(255, 255, 255, 5);
+            strokeWeight(1);
+            for (let x = 0; x < width; x += 40) {
+                line(x, 0, x, height);
+            }
+            for (let y = 0; y < height; y += 40) {
+                line(0, y, width, y);
+            }
+        }
+
+        // === WEIGHTS & BIASES: Experiment tracking ===
+        function initExperiments() {
+            experiments = [];
+            // Create multiple "experiment runs" as lines
+            for (let i = 0; i < 12; i++) {
+                let points = [];
+                let startY = random(height * 0.3, height * 0.7);
+                for (let x = 0; x < 15; x++) {
+                    let progress = x / 14;
+                    // Simulated training curve (loss decreasing with noise)
+                    let y = startY - progress * random(80, 180) + random(-20, 20);
+                    y = constrain(y, 40, height - 40);
+                    points.push({x: map(x, 0, 14, 60, width - 60), y: y});
+                }
+                experiments.push({
+                    points: points,
+                    color: color(config.colors[i % config.colors.length]),
+                    phase: random(TWO_PI),
+                    thickness: random(2, 4)
+                });
+            }
+        }
+
+        function drawExperiments() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 15);
+            rect(0, 0, width, height);
+
+            // Draw grid (dashboard style)
+            stroke(255, 255, 255, 8);
+            strokeWeight(1);
+            for (let x = 60; x < width - 40; x += 50) {
+                line(x, 30, x, height - 30);
+            }
+            for (let y = 30; y < height - 20; y += 40) {
+                line(50, y, width - 50, y);
+            }
+
+            // Draw experiment lines
+            for (let exp of experiments) {
+                let pulse = (sin(time * 1.5 + exp.phase) + 1) / 2;
+
+                // Line glow
+                noFill();
+                stroke(red(exp.color), green(exp.color), blue(exp.color), 20);
+                strokeWeight(exp.thickness * 2);
+                beginShape();
+                for (let p of exp.points) {
+                    curveVertex(p.x, p.y + sin(time + p.x * 0.02 + exp.phase) * 3);
+                }
+                endShape();
+
+                // Main line
+                stroke(red(exp.color), green(exp.color), blue(exp.color), 60 + pulse * 20);
+                strokeWeight(exp.thickness);
+                beginShape();
+                for (let p of exp.points) {
+                    curveVertex(p.x, p.y + sin(time + p.x * 0.02 + exp.phase) * 3);
+                }
+                endShape();
+
+                // Data points
+                noStroke();
+                for (let i = 0; i < exp.points.length; i++) {
+                    let p = exp.points[i];
+                    let pointPulse = (sin(time * 2 + i * 0.5 + exp.phase) + 1) / 2;
+                    fill(red(exp.color), green(exp.color), blue(exp.color), 40 + pointPulse * 30);
+                    let py = p.y + sin(time + p.x * 0.02 + exp.phase) * 3;
+                    ellipse(p.x, py, 6 + pointPulse * 3, 6 + pointPulse * 3);
+                }
+            }
+
+            // Axes labels feel
+            fill(255, 255, 255, 20);
+            noStroke();
+            rect(55, height - 25, 4, 10, 2);
+            rect(55, height - 40, 4, 10, 2);
+            rect(width - 55, height - 25, 30, 4, 2);
+        }
+
+        // === FSDL: Production pipeline flow ===
+        function initPipeline() {
+            stages = [];
+            let stageNames = ['Data', 'Train', 'Eval', 'Deploy', 'Monitor'];
+            for (let i = 0; i < 5; i++) {
+                stages.push({
+                    x: map(i, 0, 4, 80, width - 80),
+                    y: height / 2,
+                    size: 50,
+                    color: color(config.colors[i]),
+                    phase: random(TWO_PI),
+                    particles: []
+                });
+                // Add particles flowing to next stage
+                for (let p = 0; p < 10; p++) {
+                    stages[i].particles.push({
+                        progress: random(1),
+                        speed: random(0.005, 0.015),
+                        offset: random(-20, 20)
+                    });
+                }
+            }
+        }
+
+        function drawPipeline() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            // Draw pipeline connections and flowing particles
+            for (let i = 0; i < stages.length - 1; i++) {
+                let s1 = stages[i];
+                let s2 = stages[i + 1];
+
+                // Connection line
+                stroke(255, 255, 255, 15);
+                strokeWeight(3);
+                line(s1.x + s1.size/2 + 10, s1.y, s2.x - s2.size/2 - 10, s2.y);
+
+                // Arrow
+                let arrowX = (s1.x + s2.x) / 2;
+                fill(255, 255, 255, 25);
+                noStroke();
+                triangle(arrowX - 8, s1.y - 6, arrowX - 8, s1.y + 6, arrowX + 5, s1.y);
+
+                // Flowing particles
+                for (let p of s1.particles) {
+                    p.progress += p.speed;
+                    if (p.progress > 1) p.progress = 0;
+
+                    let px = lerp(s1.x + s1.size/2, s2.x - s2.size/2, p.progress);
+                    let py = s1.y + sin(p.progress * PI * 2 + time) * 10 + p.offset * (0.5 - abs(p.progress - 0.5));
+
+                    noStroke();
+                    fill(red(s1.color), green(s1.color), blue(s1.color), 50);
+                    ellipse(px, py, 6, 6);
+                    fill(255, 255, 255, 60);
+                    ellipse(px, py, 3, 3);
+                }
+            }
+
+            // Draw stage boxes
+            for (let i = 0; i < stages.length; i++) {
+                let s = stages[i];
+                let pulse = (sin(time * 1.5 + s.phase) + 1) / 2;
+                let sz = s.size + pulse * 8;
+
+                // Outer glow
+                noStroke();
+                fill(red(s.color), green(s.color), blue(s.color), 10);
+                rect(s.x - sz/2 - 10, s.y - sz/2 - 10, sz + 20, sz + 20, 12);
+
+                // Box
+                fill(red(s.color), green(s.color), blue(s.color), 40 + pulse * 20);
+                stroke(red(s.color), green(s.color), blue(s.color), 60);
+                strokeWeight(2);
+                rect(s.x - sz/2, s.y - sz/2, sz, sz, 8);
+
+                // Inner icon area
+                noStroke();
+                fill(255, 255, 255, 20 + pulse * 15);
+                ellipse(s.x, s.y, sz * 0.5, sz * 0.5);
+
+                // Stage number
+                fill(255, 255, 255, 40);
+                ellipse(s.x, s.y, 12, 12);
+            }
+
+            // Add subtle flow lines in background
+            stroke(255, 255, 255, 5);
+            strokeWeight(1);
+            for (let i = 0; i < 8; i++) {
+                let y = 40 + i * 45;
+                let offset = sin(time * 0.5 + i * 0.5) * 20;
+                bezier(0, y, width * 0.3, y + offset, width * 0.7, y - offset, width, y);
+            }
+        }
+
+        function draw() {
+            time += 0.02;
+
+            if (config.style === 'knowledge-flow') drawKnowledgeFlow();
+            else if (config.style === 'tokens') drawTokens();
+            else if (config.style === 'geometric') drawGeometric();
+            else if (config.style === 'academic-network') drawAcademicNetwork();
+            else if (config.style === 'deep-layers') drawDeepLayers();
+            else if (config.style === 'experiments') drawExperiments();
+            else if (config.style === 'pipeline') drawPipeline();
+        }
+    </script>
+</body>
+</html>

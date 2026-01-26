@@ -52,7 +52,7 @@ Uses 8px base unit grid. Border radius: 6px (sm), 10px (md), 16px (lg).
 |-------|------|-------------|
 | `/` | Home | Main feed with MasonryGrid, "Picks for you" header |
 | `/collections` | Collections | Saved items (isSaved: true), single-row grid, max 5 items |
-| `/explore` | Explore | Category carousels: Trending Tweets, Latest News, Trending Repos, New Papers, New Videos, New Courses |
+| `/explore` | Explore | "Explore the best of AI" - 6 category carousels with 10 cards each, anchor link navigation (#tweets, #news, etc.) |
 
 ## Architecture
 
@@ -91,7 +91,7 @@ The app uses React Context for shared state across pages.
 | `useSavedContent()` | Hook | Returns `{ content, savedContent, toggleSave, isSaved }` |
 
 **How it works:**
-- `content`: All 24 cards with current `isSaved` state
+- `content`: All 60 cards with current `isSaved` state
 - `savedContent`: Pre-filtered array of saved cards only
 - `toggleSave(id)`: Toggles save state, persists to localStorage
 - `isSaved(id)`: Check if specific card is saved
@@ -113,9 +113,9 @@ The sidebar uses a Pinterest-inspired icon-only design:
 
 **Navigation Items (Pinterest-style custom SVG icons):**
 - Home - outline with door (inactive), filled with smile (active)
-- Explore (Circular lens icon) - filled when active, outline when inactive
+- Explore (Circular lens icon) - filled when active, outline when inactive. **Hover menu** shows category links (#tweets, #news, #repos, #papers, #videos, #courses)
 - Collections (Two rectangles) - filled when active, outline when inactive
-- Create (Plus in rounded square) - opens dropdown menu ("Create Pin", "Create Board")
+- Create (Plus in rounded square) - opens dropdown menu ("Create Track", "Create Collection")
 
 **Tooltip Behavior:**
 - Hidden by default, appears on hover via `group-hover:opacity-100`
@@ -140,6 +140,7 @@ Horizontal scrolling carousel for category sections on the Explore page.
 
 | Prop | Type | Description |
 |------|------|-------------|
+| `id` | `string?` | Optional HTML id for anchor link navigation |
 | `title` | `string` | Section header text |
 | `items` | `ContentCard[]` | Cards to display |
 | `onSave` | `(id: string) => void` | Save toggle callback |
@@ -233,7 +234,7 @@ Custom algorithmic art generated with p5.js for cards without reliable external 
 - [x] Dependencies: react-masonry-css, motion, lucide-react
 - [x] Design tokens in `src/app/globals.css`
 - [x] Types: `src/types/` (content, user, board)
-- [x] Mock data: `src/data/` (24 cards, 12 topics, user, 6 boards)
+- [x] Mock data: `src/data/` (60 cards, 12 topics, user, 6 boards)
 - [x] UI primitives: Button, Badge, Avatar, IconButton
 - [x] Layout: Header, Sidebar (main nav only), PageLayout
 - [x] Feed: MasonryGrid, ContentCard with hover animations
@@ -259,19 +260,24 @@ Custom algorithmic art generated with p5.js for cards without reliable external 
 - [x] ContentCarousel component with scroll-snap, hidden scrollbar, and fade-in/out arrow buttons
 - [x] CarouselArrowButton component with Framer Motion animations
 - [x] Data helpers: `getTrendingByType()` and `getRecentByType()` for category filtering
+- [x] Explore page expanded: "Explore the best of AI" header with byline
+- [x] Explore page: 60 cards total (10 per category) with sentence-case titles
+- [x] Explore hover menu: sidebar Explore icon shows category links on hover
+- [x] Anchor link navigation: each carousel has id for scroll-to (#tweets, #news, etc.)
+- [x] Mock data expanded: +6 tweets, +8 news, +4 repos, +5 papers, +6 videos, +7 courses
 
 ### Mock Data: Real External URLs
 
 All `externalUrl` fields point to real, working URLs:
 
-| Type | Sources |
-|------|---------|
-| Videos | YouTube (Karpathy, Jeremy Howard) |
-| News | OpenAI blog (GPT-5.2), TechCrunch |
-| Tweets | @karpathy, @simonw, @DrJimFan (real tweet IDs) |
-| Papers | arXiv (real paper IDs where available) |
-| Repos | GitHub (huggingface, langchain, openai, microsoft, vllm, DataTalksClub/mlops-zoomcamp) |
-| Courses | Coursera, DataCamp, DeepLearning.AI |
+| Type | Count | Sources |
+|------|-------|---------|
+| Videos | 10 | YouTube (Karpathy, Jeremy Howard, 3Blue1Brown, Two Minute Papers, Yannic Kilcher, Stanford, DeepMind) |
+| News | 10 | OpenAI, TechCrunch, The Verge, Wired, Ars Technica, VentureBeat, Reuters, Bloomberg, MIT Tech Review |
+| Tweets | 10 | @karpathy, @simonw, @DrJimFan, @ylecun, @sama, @fchollet, @jeremyphoward, @hardmaru, @ilyasut |
+| Papers | 10 | arXiv (Attention, Constitutional AI, ReAct, Scaling Laws, RAG, CoT, LoRA, CLIP, Llama 2, GPT-4) |
+| Repos | 10 | GitHub (huggingface, langchain, openai, microsoft, vllm, anthropic, guidance-ai, llama.cpp, ollama, DataTalksClub) |
+| Courses | 10 | Coursera, DataCamp, DeepLearning.AI, fast.ai, Hugging Face, Google, Stanford, MIT, W&B, FSDL |
 
 ---
 

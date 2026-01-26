@@ -143,9 +143,20 @@ interface SidebarProps {
   onCreateClick?: () => void;
 }
 
+// Explore category links for hover menu
+const exploreCategories = [
+  { label: 'Trending tweets', anchor: '#tweets' },
+  { label: 'The latest news', anchor: '#news' },
+  { label: 'Trending repos', anchor: '#repos' },
+  { label: 'New papers', anchor: '#papers' },
+  { label: 'New videos', anchor: '#videos' },
+  { label: 'New courses', anchor: '#courses' },
+];
+
 export function Sidebar({ onCreateClick }: SidebarProps) {
   const pathname = usePathname();
   const [showCreateMenu, setShowCreateMenu] = useState(false);
+  const [showExploreMenu, setShowExploreMenu] = useState(false);
 
   const isActive = (href: string) => {
     // When Create dropdown is open, no nav item is active
@@ -170,6 +181,49 @@ export function Sidebar({ onCreateClick }: SidebarProps) {
           {mainNavItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
+
+            // Explore gets special hover menu treatment
+            if (item.id === 'explore') {
+              return (
+                <li key={item.id}>
+                  <div
+                    className="relative"
+                    onMouseEnter={() => setShowExploreMenu(true)}
+                    onMouseLeave={() => setShowExploreMenu(false)}
+                  >
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        'group relative w-12 h-12 mx-auto flex items-center justify-center rounded-xl transition-all duration-200',
+                        active
+                          ? 'text-[var(--color-text-primary)]'
+                          : 'text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]'
+                      )}
+                      aria-label={item.label}
+                    >
+                      <Icon className="w-7 h-7" filled={active} />
+                    </Link>
+                    {/* Explore hover menu */}
+                    {showExploreMenu && (
+                      <div className="absolute left-full ml-3 top-0 bg-white rounded-xl shadow-xl border border-[var(--color-border-subtle)] py-2 min-w-[180px] z-50">
+                        {exploreCategories.map((cat) => (
+                          <Link
+                            key={cat.anchor}
+                            href={`/explore${cat.anchor}`}
+                            className="block px-4 py-2.5 text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
+                            onClick={() => setShowExploreMenu(false)}
+                          >
+                            {cat.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            }
+
+            // Regular nav items
             return (
               <li key={item.id}>
                 <Link

@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tweet Art Generator v2</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <style>
+        body { margin: 0; background: #0a0a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; gap: 20px; }
+        #canvas-container { border-radius: 12px; overflow: hidden; }
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .controls button { padding: 10px 20px; background: #333; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .controls button:hover { background: #555; }
+        .controls button.active { background: #E60023; }
+        #download-btn { background: #17A34A; }
+        #download-btn:hover { background: #15803d; }
+        .info { color: #888; font-family: monospace; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="info">Current theme: <span id="theme-name">ylecun-ssl</span> | Canvas: 600x400</div>
+    <div id="canvas-container"></div>
+    <div class="controls">
+        <button onclick="setTheme('ylecun-ssl')">LeCun SSL</button>
+        <button onclick="setTheme('sama-agi')">Altman AGI</button>
+        <button onclick="setTheme('chollet-arc')">Chollet ARC</button>
+        <button onclick="setTheme('jhoward-fastai')">Howard fast.ai</button>
+        <button onclick="setTheme('hardmaru-creative')">Ha Creative</button>
+        <button onclick="setTheme('ilya-gpt4')">Sutskever GPT-4</button>
+        <button id="download-btn" onclick="downloadPNG()">Download PNG</button>
+    </div>
+    <script>
+        // Get theme from URL: ?theme=ylecun-ssl
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentTheme = urlParams.get('theme') || 'ylecun-ssl';
+
+        const themes = {
+            'ylecun-ssl': {
+                name: 'Yann LeCun - Self-Supervised Learning',
+                seed: 314,
+                colors: ['#667EEA', '#764BA2', '#00D4FF', '#7C3AED', '#A78BFA'],
+                bg: [8, 12, 35],
+                style: 'neural-ssl'
+            },
+            'sama-agi': {
+                name: 'Sam Altman - AGI',
+                seed: 2024,
+                colors: ['#F59E0B', '#FBBF24', '#F97316', '#FCD34D', '#FFFFFF'],
+                bg: [15, 10, 8],
+                style: 'emanating'
+            },
+            'chollet-arc': {
+                name: 'Francois Chollet - ARC',
+                seed: 888,
+                colors: ['#06B6D4', '#14B8A6', '#22D3EE', '#2DD4BF', '#67E8F9'],
+                bg: [5, 20, 25],
+                style: 'puzzle-grid'
+            },
+            'jhoward-fastai': {
+                name: 'Jeremy Howard - fast.ai',
+                seed: 555,
+                colors: ['#A855F7', '#EC4899', '#F472B6', '#C084FC', '#E879F9'],
+                bg: [20, 8, 25],
+                style: 'gradient-flow'
+            },
+            'hardmaru-creative': {
+                name: 'David Ha - Creative AI',
+                seed: 999,
+                colors: ['#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#3B82F6', '#EC4899'],
+                bg: [8, 15, 12],
+                style: 'evolutionary'
+            },
+            'ilya-gpt4': {
+                name: 'Ilya Sutskever - GPT-4',
+                seed: 404,
+                colors: ['#60A5FA', '#93C5FD', '#C0C0C0', '#E5E5E5', '#BFDBFE'],
+                bg: [10, 15, 30],
+                style: 'sophisticated'
+            }
+        };
+
+        let config = themes[currentTheme];
+        let particles = [];
+        let nodes = [];
+        let gridCells = [];
+        let time = 0;
+
+        function setup() {
+            let canvas = createCanvas(600, 400);
+            canvas.parent('canvas-container');
+            colorMode(RGB, 255, 255, 255, 100);
+            initTheme();
+            updateThemeDisplay();
+        }
+
+        function setTheme(themeName) {
+            currentTheme = themeName;
+            config = themes[currentTheme];
+            initTheme();
+            updateThemeDisplay();
+        }
+
+        function updateThemeDisplay() {
+            document.getElementById('theme-name').textContent = config.name;
+            document.querySelectorAll('.controls button').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase().includes(currentTheme.split('-')[0])) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function initTheme() {
+            randomSeed(config.seed);
+            noiseSeed(config.seed);
+            particles = [];
+            nodes = [];
+            gridCells = [];
+            time = 0;
+
+            if (config.style === 'neural-ssl') initNeuralSSL();
+            else if (config.style === 'emanating') initEmanating();
+            else if (config.style === 'puzzle-grid') initPuzzleGrid();
+            else if (config.style === 'gradient-flow') initGradientFlow();
+            else if (config.style === 'evolutionary') initEvolutionary();
+            else if (config.style === 'sophisticated') initSophisticated();
+
+            drawBackground();
+        }
+
+        function drawBackground() {
+            background(config.bg[0], config.bg[1], config.bg[2]);
+            for (let y = 0; y < height; y++) {
+                let alpha = map(y, 0, height, 0, 20);
+                stroke(255, 255, 255, alpha * 0.05);
+                line(0, y, width, y);
+            }
+        }
+
+        // === NEURAL SSL STYLE (LeCun - Self-Supervised Learning) ===
+        function initNeuralSSL() {
+            // Create layered neural network nodes
+            let layers = [4, 6, 8, 6, 4];
+            let layerX = width / (layers.length + 1);
+
+            for (let l = 0; l < layers.length; l++) {
+                let nodeCount = layers[l];
+                let layerY = height / (nodeCount + 1);
+                for (let n = 0; n < nodeCount; n++) {
+                    nodes.push({
+                        x: layerX * (l + 1) + random(-15, 15),
+                        y: layerY * (n + 1) + random(-10, 10),
+                        layer: l,
+                        size: random(12, 25),
+                        pulse: random(TWO_PI),
+                        color: color(config.colors[l % config.colors.length])
+                    });
+                }
+            }
+
+            // Flowing particles between layers
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: random(0.5, 2),
+                    vy: random(-0.5, 0.5),
+                    size: random(2, 5),
+                    trail: [],
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+        }
+
+        function drawNeuralSSL() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 10);
+            rect(0, 0, width, height);
+
+            // Draw connections between adjacent layers
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = 0; j < nodes.length; j++) {
+                    if (nodes[j].layer === nodes[i].layer + 1) {
+                        let d = dist(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                        if (d < 200) {
+                            let pulse = (sin(time * 2 + i * 0.3) + 1) / 2;
+                            stroke(red(nodes[i].color), green(nodes[i].color), blue(nodes[i].color), 10 + pulse * 15);
+                            strokeWeight(0.5 + pulse * 0.5);
+                            line(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                        }
+                    }
+                }
+            }
+
+            // Flowing particles
+            for (let p of particles) {
+                p.x += p.vx;
+                p.y += p.vy + sin(time * 3 + p.x * 0.01) * 0.5;
+
+                if (p.x > width) { p.x = 0; p.y = random(height); }
+
+                p.trail.push({x: p.x, y: p.y});
+                if (p.trail.length > 20) p.trail.shift();
+
+                noFill();
+                beginShape();
+                for (let i = 0; i < p.trail.length; i++) {
+                    let alpha = map(i, 0, p.trail.length, 0, 40);
+                    stroke(red(p.color), green(p.color), blue(p.color), alpha);
+                    strokeWeight(map(i, 0, p.trail.length, 0.5, p.size));
+                    vertex(p.trail[i].x, p.trail[i].y);
+                }
+                endShape();
+
+                noStroke();
+                fill(red(p.color), green(p.color), blue(p.color), 60);
+                ellipse(p.x, p.y, p.size * 2, p.size * 2);
+            }
+
+            // Draw nodes
+            for (let n of nodes) {
+                let pulse = (sin(time * 1.5 + n.pulse) + 1) / 2;
+
+                noStroke();
+                fill(red(n.color), green(n.color), blue(n.color), 15);
+                ellipse(n.x, n.y, n.size * 2.5 + pulse * 10, n.size * 2.5 + pulse * 10);
+
+                fill(red(n.color), green(n.color), blue(n.color), 40);
+                ellipse(n.x, n.y, n.size + pulse * 5, n.size + pulse * 5);
+
+                fill(255, 255, 255, 50 + pulse * 30);
+                ellipse(n.x, n.y, n.size * 0.3, n.size * 0.3);
+            }
+        }
+
+        // === EMANATING STYLE (Altman - AGI) ===
+        function initEmanating() {
+            // Central emanation point with radiating lines
+            for (let i = 0; i < 120; i++) {
+                let angle = (TWO_PI / 120) * i;
+                particles.push({
+                    angle: angle,
+                    radius: random(50, 250),
+                    speed: random(0.3, 1.2),
+                    length: random(30, 100),
+                    width: random(1, 4),
+                    offset: random(TWO_PI),
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+
+            // Orbiting particles
+            for (let i = 0; i < 40; i++) {
+                nodes.push({
+                    angle: random(TWO_PI),
+                    radius: random(100, 180),
+                    speed: random(0.005, 0.02),
+                    size: random(3, 8),
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+        }
+
+        function drawEmanating() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 15);
+            rect(0, 0, width, height);
+
+            let cx = width / 2;
+            let cy = height / 2;
+
+            // Draw emanating rays
+            for (let p of particles) {
+                let pulse = (sin(time * p.speed * 3 + p.offset) + 1) / 2;
+                let r1 = p.radius * (0.8 + pulse * 0.4);
+                let r2 = r1 + p.length * (0.7 + pulse * 0.6);
+
+                let x1 = cx + cos(p.angle + time * 0.1) * r1;
+                let y1 = cy + sin(p.angle + time * 0.1) * r1;
+                let x2 = cx + cos(p.angle + time * 0.1) * r2;
+                let y2 = cy + sin(p.angle + time * 0.1) * r2;
+
+                stroke(red(p.color), green(p.color), blue(p.color), 20 + pulse * 30);
+                strokeWeight(p.width * (0.5 + pulse * 0.5));
+                line(x1, y1, x2, y2);
+            }
+
+            // Central glow
+            noStroke();
+            for (let r = 80; r > 0; r -= 2) {
+                let alpha = map(r, 0, 80, 50, 0);
+                fill(245, 158, 11, alpha);
+                ellipse(cx, cy, r * 2, r * 2);
+            }
+
+            fill(255, 255, 255, 80);
+            ellipse(cx, cy, 20, 20);
+
+            // Orbiting particles
+            for (let n of nodes) {
+                n.angle += n.speed;
+                let x = cx + cos(n.angle) * n.radius;
+                let y = cy + sin(n.angle) * n.radius;
+
+                noStroke();
+                fill(red(n.color), green(n.color), blue(n.color), 30);
+                ellipse(x, y, n.size * 3, n.size * 3);
+                fill(red(n.color), green(n.color), blue(n.color), 70);
+                ellipse(x, y, n.size, n.size);
+            }
+        }
+
+        // === PUZZLE GRID STYLE (Chollet - ARC) ===
+        function initPuzzleGrid() {
+            let cellSize = 40;
+            let cols = floor(width / cellSize);
+            let rows = floor(height / cellSize);
+
+            for (let x = 0; x < cols; x++) {
+                for (let y = 0; y < rows; y++) {
+                    let isActive = random() > 0.6;
+                    gridCells.push({
+                        x: x * cellSize + cellSize / 2,
+                        y: y * cellSize + cellSize / 2,
+                        size: cellSize - 6,
+                        active: isActive,
+                        targetActive: isActive,
+                        transition: 0,
+                        pulse: random(TWO_PI),
+                        colorIdx: floor(random(config.colors.length)),
+                        lastChange: 0
+                    });
+                }
+            }
+
+            // Scanning particles
+            for (let i = 0; i < 8; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: random(-2, 2),
+                    vy: random(-2, 2),
+                    trail: [],
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+        }
+
+        function drawPuzzleGrid() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 20);
+            rect(0, 0, width, height);
+
+            // Draw grid cells
+            for (let cell of gridCells) {
+                // Randomly toggle cells occasionally
+                if (random() > 0.998 && time - cell.lastChange > 1) {
+                    cell.targetActive = !cell.targetActive;
+                    cell.lastChange = time;
+                }
+
+                // Smooth transition
+                if (cell.active !== cell.targetActive) {
+                    cell.transition += 0.05;
+                    if (cell.transition >= 1) {
+                        cell.active = cell.targetActive;
+                        cell.transition = 0;
+                    }
+                }
+
+                let pulse = (sin(time * 2 + cell.pulse) + 1) / 2;
+                let cellColor = color(config.colors[cell.colorIdx]);
+
+                if (cell.active) {
+                    let alpha = cell.transition > 0 ? map(cell.transition, 0, 1, 50, 0) : 50;
+                    noStroke();
+                    fill(red(cellColor), green(cellColor), blue(cellColor), 10);
+                    rect(cell.x - cell.size/2 - 3, cell.y - cell.size/2 - 3, cell.size + 6, cell.size + 6, 4);
+
+                    fill(red(cellColor), green(cellColor), blue(cellColor), alpha);
+                    rect(cell.x - cell.size/2, cell.y - cell.size/2, cell.size, cell.size, 3);
+
+                    // Inner highlight
+                    fill(255, 255, 255, 20 + pulse * 20);
+                    rect(cell.x - cell.size/4, cell.y - cell.size/4, cell.size/2, cell.size/2, 2);
+                } else {
+                    stroke(red(cellColor), green(cellColor), blue(cellColor), 8);
+                    strokeWeight(1);
+                    noFill();
+                    rect(cell.x - cell.size/2, cell.y - cell.size/2, cell.size, cell.size, 3);
+                }
+            }
+
+            // Scanning particles
+            for (let p of particles) {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // Bounce
+                if (p.x < 0 || p.x > width) p.vx *= -1;
+                if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                p.trail.push({x: p.x, y: p.y});
+                if (p.trail.length > 25) p.trail.shift();
+
+                noFill();
+                beginShape();
+                for (let i = 0; i < p.trail.length; i++) {
+                    let alpha = map(i, 0, p.trail.length, 0, 50);
+                    stroke(red(p.color), green(p.color), blue(p.color), alpha);
+                    strokeWeight(map(i, 0, p.trail.length, 1, 3));
+                    vertex(p.trail[i].x, p.trail[i].y);
+                }
+                endShape();
+
+                noStroke();
+                fill(red(p.color), green(p.color), blue(p.color), 80);
+                ellipse(p.x, p.y, 6, 6);
+                fill(255, 255, 255, 60);
+                ellipse(p.x, p.y, 3, 3);
+            }
+        }
+
+        // === GRADIENT FLOW STYLE (Howard - fast.ai) ===
+        function initGradientFlow() {
+            // Educational flow - learning curves
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    baseY: random(height),
+                    amplitude: random(30, 80),
+                    frequency: random(0.01, 0.03),
+                    speed: random(0.5, 1.5),
+                    phase: random(TWO_PI),
+                    trail: [],
+                    size: random(2, 5),
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+
+            // Knowledge nodes
+            for (let i = 0; i < 15; i++) {
+                nodes.push({
+                    x: random(60, width - 60),
+                    y: random(60, height - 60),
+                    size: random(15, 30),
+                    pulse: random(TWO_PI),
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+        }
+
+        function drawGradientFlow() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            // Draw flowing learning curves
+            for (let p of particles) {
+                p.x += p.speed;
+                p.y = p.baseY + sin(p.x * p.frequency + time + p.phase) * p.amplitude;
+
+                if (p.x > width) {
+                    p.x = 0;
+                    p.baseY = random(height);
+                }
+
+                p.trail.push({x: p.x, y: p.y});
+                if (p.trail.length > 30) p.trail.shift();
+
+                noFill();
+                beginShape();
+                for (let i = 0; i < p.trail.length; i++) {
+                    let alpha = map(i, 0, p.trail.length, 0, 40);
+                    stroke(red(p.color), green(p.color), blue(p.color), alpha);
+                    strokeWeight(map(i, 0, p.trail.length, 0.5, p.size));
+                    vertex(p.trail[i].x, p.trail[i].y);
+                }
+                endShape();
+
+                noStroke();
+                fill(red(p.color), green(p.color), blue(p.color), 50);
+                ellipse(p.x, p.y, p.size * 2, p.size * 2);
+            }
+
+            // Draw knowledge nodes with connections
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    let d = dist(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                    if (d < 150) {
+                        let alpha = map(d, 0, 150, 25, 0);
+                        stroke(red(nodes[i].color), green(nodes[i].color), blue(nodes[i].color), alpha);
+                        strokeWeight(1);
+                        line(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                    }
+                }
+            }
+
+            for (let n of nodes) {
+                let pulse = (sin(time * 2 + n.pulse) + 1) / 2;
+
+                noStroke();
+                fill(red(n.color), green(n.color), blue(n.color), 15);
+                ellipse(n.x, n.y, n.size * 3 + pulse * 15, n.size * 3 + pulse * 15);
+
+                fill(red(n.color), green(n.color), blue(n.color), 45);
+                ellipse(n.x, n.y, n.size + pulse * 8, n.size + pulse * 8);
+
+                fill(255, 255, 255, 40 + pulse * 40);
+                ellipse(n.x, n.y, n.size * 0.35, n.size * 0.35);
+            }
+        }
+
+        // === EVOLUTIONARY STYLE (Ha - Creative AI) ===
+        function initEvolutionary() {
+            // Create organisms
+            for (let i = 0; i < 50; i++) {
+                let organism = {
+                    x: random(width),
+                    y: random(height),
+                    vx: random(-1, 1),
+                    vy: random(-1, 1),
+                    size: random(8, 20),
+                    segments: [],
+                    color: color(config.colors[floor(random(config.colors.length))]),
+                    phase: random(TWO_PI)
+                };
+
+                // Create body segments
+                for (let j = 0; j < floor(random(5, 12)); j++) {
+                    organism.segments.push({
+                        x: organism.x - j * 5,
+                        y: organism.y,
+                        size: organism.size * (1 - j * 0.08)
+                    });
+                }
+
+                particles.push(organism);
+            }
+        }
+
+        function drawEvolutionary() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 15);
+            rect(0, 0, width, height);
+
+            for (let org of particles) {
+                // Flocking behavior
+                let angle = noise(org.x * 0.005, org.y * 0.005, time * 0.5) * TWO_PI * 2;
+                org.vx += cos(angle) * 0.1;
+                org.vy += sin(angle) * 0.1;
+
+                // Limit speed
+                let speed = sqrt(org.vx * org.vx + org.vy * org.vy);
+                if (speed > 2) {
+                    org.vx = (org.vx / speed) * 2;
+                    org.vy = (org.vy / speed) * 2;
+                }
+
+                org.x += org.vx;
+                org.y += org.vy;
+
+                // Wrap
+                if (org.x < 0) org.x = width;
+                if (org.x > width) org.x = 0;
+                if (org.y < 0) org.y = height;
+                if (org.y > height) org.y = 0;
+
+                // Update segments (follow the leader)
+                org.segments[0].x = org.x;
+                org.segments[0].y = org.y;
+
+                for (let i = 1; i < org.segments.length; i++) {
+                    let prev = org.segments[i - 1];
+                    let curr = org.segments[i];
+                    let dx = prev.x - curr.x;
+                    let dy = prev.y - curr.y;
+                    let d = sqrt(dx * dx + dy * dy);
+                    if (d > 5) {
+                        curr.x += dx * 0.3;
+                        curr.y += dy * 0.3;
+                    }
+                }
+
+                // Draw organism
+                noStroke();
+                for (let i = org.segments.length - 1; i >= 0; i--) {
+                    let seg = org.segments[i];
+                    let pulse = (sin(time * 3 + org.phase + i * 0.3) + 1) / 2;
+                    let alpha = map(i, 0, org.segments.length, 60, 20);
+
+                    fill(red(org.color), green(org.color), blue(org.color), alpha);
+                    ellipse(seg.x, seg.y, seg.size + pulse * 3, seg.size + pulse * 3);
+                }
+
+                // Head glow
+                fill(red(org.color), green(org.color), blue(org.color), 20);
+                ellipse(org.x, org.y, org.size * 2.5, org.size * 2.5);
+                fill(255, 255, 255, 40);
+                ellipse(org.x, org.y, org.size * 0.4, org.size * 0.4);
+            }
+
+            // Draw connections between nearby organisms
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    let d = dist(particles[i].x, particles[i].y, particles[j].x, particles[j].y);
+                    if (d < 60) {
+                        let alpha = map(d, 0, 60, 20, 0);
+                        stroke(255, 255, 255, alpha);
+                        strokeWeight(0.5);
+                        line(particles[i].x, particles[i].y, particles[j].x, particles[j].y);
+                    }
+                }
+            }
+        }
+
+        // === SOPHISTICATED STYLE (Sutskever - GPT-4) ===
+        function initSophisticated() {
+            // Elegant flowing particles with silver/blue gradients
+            for (let i = 0; i < 200; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: 0,
+                    vy: 0,
+                    trail: [],
+                    size: random(1.5, 4),
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+
+            // Central knowledge structure
+            let cx = width / 2;
+            let cy = height / 2;
+
+            // Inner ring
+            for (let i = 0; i < 8; i++) {
+                let angle = (TWO_PI / 8) * i;
+                nodes.push({
+                    x: cx + cos(angle) * 80,
+                    y: cy + sin(angle) * 80,
+                    size: 12,
+                    ring: 0,
+                    angle: angle,
+                    pulse: random(TWO_PI),
+                    color: color(config.colors[i % config.colors.length])
+                });
+            }
+
+            // Outer ring
+            for (let i = 0; i < 16; i++) {
+                let angle = (TWO_PI / 16) * i + 0.2;
+                nodes.push({
+                    x: cx + cos(angle) * 150,
+                    y: cy + sin(angle) * 150,
+                    size: 8,
+                    ring: 1,
+                    angle: angle,
+                    pulse: random(TWO_PI),
+                    color: color(config.colors[i % config.colors.length])
+                });
+            }
+        }
+
+        function drawSophisticated() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 10);
+            rect(0, 0, width, height);
+
+            let cx = width / 2;
+            let cy = height / 2;
+
+            // Update node positions (gentle rotation)
+            for (let n of nodes) {
+                let rotSpeed = n.ring === 0 ? 0.003 : -0.002;
+                n.angle += rotSpeed;
+                let radius = n.ring === 0 ? 80 : 150;
+                n.x = cx + cos(n.angle) * radius;
+                n.y = cy + sin(n.angle) * radius;
+            }
+
+            // Draw connections between rings
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    if (nodes[i].ring !== nodes[j].ring) {
+                        let d = dist(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                        if (d < 120) {
+                            let pulse = (sin(time * 2 + i * 0.2) + 1) / 2;
+                            let alpha = map(d, 0, 120, 20, 0) * (0.5 + pulse * 0.5);
+                            stroke(150, 180, 220, alpha);
+                            strokeWeight(0.5);
+                            line(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                        }
+                    }
+                }
+            }
+
+            // Particles flowing around structure
+            for (let p of particles) {
+                // Spiral flow toward center then outward
+                let dx = cx - p.x;
+                let dy = cy - p.y;
+                let d = sqrt(dx * dx + dy * dy);
+
+                let angle = atan2(dy, dx) + PI / 2;
+                let spiralForce = d < 100 ? 0.3 : -0.1;
+
+                p.vx += cos(angle) * 0.05 + (dx / d) * spiralForce * 0.02;
+                p.vy += sin(angle) * 0.05 + (dy / d) * spiralForce * 0.02;
+
+                // Add noise
+                let noiseAngle = noise(p.x * 0.008, p.y * 0.008, time * 0.3) * TWO_PI * 2;
+                p.vx += cos(noiseAngle) * 0.03;
+                p.vy += sin(noiseAngle) * 0.03;
+
+                p.vx *= 0.98;
+                p.vy *= 0.98;
+
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // Wrap
+                if (p.x < 0) p.x = width;
+                if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height;
+                if (p.y > height) p.y = 0;
+
+                p.trail.push({x: p.x, y: p.y});
+                if (p.trail.length > 20) p.trail.shift();
+
+                // Draw trail
+                noFill();
+                beginShape();
+                for (let i = 0; i < p.trail.length; i++) {
+                    let alpha = map(i, 0, p.trail.length, 0, 30);
+                    stroke(red(p.color), green(p.color), blue(p.color), alpha);
+                    strokeWeight(map(i, 0, p.trail.length, 0.3, p.size));
+                    vertex(p.trail[i].x, p.trail[i].y);
+                }
+                endShape();
+
+                noStroke();
+                fill(red(p.color), green(p.color), blue(p.color), 40);
+                ellipse(p.x, p.y, p.size * 1.5, p.size * 1.5);
+            }
+
+            // Draw nodes
+            for (let n of nodes) {
+                let pulse = (sin(time * 2 + n.pulse) + 1) / 2;
+
+                noStroke();
+                fill(red(n.color), green(n.color), blue(n.color), 12);
+                ellipse(n.x, n.y, n.size * 3 + pulse * 8, n.size * 3 + pulse * 8);
+
+                fill(red(n.color), green(n.color), blue(n.color), 40);
+                ellipse(n.x, n.y, n.size + pulse * 4, n.size + pulse * 4);
+
+                fill(255, 255, 255, 50 + pulse * 30);
+                ellipse(n.x, n.y, n.size * 0.3, n.size * 0.3);
+            }
+
+            // Central glow
+            noStroke();
+            for (let r = 40; r > 0; r -= 2) {
+                let alpha = map(r, 0, 40, 25, 0);
+                fill(150, 180, 220, alpha);
+                ellipse(cx, cy, r * 2, r * 2);
+            }
+            fill(255, 255, 255, 50);
+            ellipse(cx, cy, 10, 10);
+        }
+
+        function draw() {
+            time += 0.015;
+
+            if (config.style === 'neural-ssl') drawNeuralSSL();
+            else if (config.style === 'emanating') drawEmanating();
+            else if (config.style === 'puzzle-grid') drawPuzzleGrid();
+            else if (config.style === 'gradient-flow') drawGradientFlow();
+            else if (config.style === 'evolutionary') drawEvolutionary();
+            else if (config.style === 'sophisticated') drawSophisticated();
+        }
+
+        function downloadPNG() {
+            saveCanvas('tweet-' + currentTheme, 'png');
+        }
+    </script>
+</body>
+</html>

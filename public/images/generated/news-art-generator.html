@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>News Art Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #111;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 { margin-bottom: 20px; font-size: 24px; }
+        .theme-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .theme-btn {
+            padding: 8px 16px;
+            border: 1px solid #444;
+            background: #222;
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .theme-btn:hover { background: #333; }
+        .theme-btn.active { background: #0066ff; border-color: #0066ff; }
+        .canvas-wrapper {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        #canvas-container {
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .download-btn {
+            padding: 12px 24px;
+            background: #22c55e;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .download-btn:hover { background: #16a34a; }
+        .download-all-btn {
+            padding: 12px 24px;
+            background: #f97316;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .download-all-btn:hover { background: #ea580c; }
+        .info {
+            color: #888;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .progress {
+            display: none;
+            padding: 10px;
+            background: #222;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>News Art Generator</h1>
+        <div class="theme-selector" id="theme-selector"></div>
+        <div class="canvas-wrapper">
+            <div id="canvas-container"></div>
+            <div class="controls">
+                <button class="download-btn" onclick="downloadCurrent()">Download Current PNG</button>
+                <button class="download-all-btn" onclick="downloadAll()">Download All 8 Images</button>
+                <p class="info">Click a theme to preview, then download.</p>
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Get theme from URL: ?theme=gpt4-turbo
+        const urlParams = new URLSearchParams(window.location.search);
+        const theme = urlParams.get('theme') || 'gpt4-turbo';
+
+        const themes = {
+            'gpt4-turbo': {
+                seed: 4000,
+                colors: ['#0066FF', '#00AAFF', '#00DDFF', '#FFFFFF', '#3366FF'],
+                bg: [5, 10, 30],
+                accent: '#00CCFF',
+                style: 'lightning'
+            },
+            'eu-ai-act': {
+                seed: 2024,
+                colors: ['#003399', '#FFD700', '#FFFFFF', '#0044AA', '#FFE066'],
+                bg: [0, 20, 50],
+                accent: '#FFD700',
+                style: 'formal'
+            },
+            'gemini-launch': {
+                seed: 7777,
+                colors: ['#4285F4', '#34A853', '#FBBC05', '#EA4335', '#FFFFFF'],
+                bg: [10, 10, 25],
+                accent: '#4285F4',
+                style: 'multimodal'
+            },
+            'amazon-anthropic': {
+                seed: 8888,
+                colors: ['#FF9900', '#FFB347', '#232F3E', '#FFFFFF', '#FFC78E'],
+                bg: [15, 10, 5],
+                accent: '#FF9900',
+                style: 'corporate'
+            },
+            'biden-ai-order': {
+                seed: 1776,
+                colors: ['#BF0A30', '#FFFFFF', '#002868', '#E8E8E8', '#7B1E1E'],
+                bg: [5, 10, 25],
+                accent: '#BF0A30',
+                style: 'official'
+            },
+            'nvidia-chips': {
+                seed: 3090,
+                colors: ['#76B900', '#00FF00', '#1A1A2E', '#FFFFFF', '#8BC34A'],
+                bg: [5, 8, 12],
+                accent: '#76B900',
+                style: 'hardware'
+            },
+            'ms-copilot': {
+                seed: 365,
+                colors: ['#00A4EF', '#7FBA00', '#FFB900', '#F25022', '#FFFFFF'],
+                bg: [8, 15, 30],
+                accent: '#00A4EF',
+                style: 'productivity'
+            },
+            'llama3': {
+                seed: 3333,
+                colors: ['#0668E1', '#1877F2', '#FFFFFF', '#00D4FF', '#0099FF'],
+                bg: [8, 12, 28],
+                accent: '#0668E1',
+                style: 'opensource'
+            }
+        };
+
+        let currentTheme = theme;
+        let config = themes[theme] || themes['gpt4-turbo'];
+
+        // Build theme selector buttons
+        const themeNames = {
+            'gpt4-turbo': 'GPT-4 Turbo',
+            'eu-ai-act': 'EU AI Act',
+            'gemini-launch': 'Google Gemini',
+            'amazon-anthropic': 'Amazon/Anthropic',
+            'biden-ai-order': 'Biden AI Order',
+            'nvidia-chips': 'Nvidia Chips',
+            'ms-copilot': 'MS Copilot',
+            'llama3': 'Meta Llama 3'
+        };
+
+        const outputNames = {
+            'gpt4-turbo': 'news-gpt4-turbo.png',
+            'eu-ai-act': 'news-eu-ai-act.png',
+            'gemini-launch': 'news-gemini-launch.png',
+            'amazon-anthropic': 'news-amazon-anthropic.png',
+            'biden-ai-order': 'news-biden-ai-order.png',
+            'nvidia-chips': 'news-nvidia-chips.png',
+            'ms-copilot': 'news-ms-copilot.png',
+            'llama3': 'news-llama3.png'
+        };
+
+        window.onload = function() {
+            const selector = document.getElementById('theme-selector');
+            for (const [key, name] of Object.entries(themeNames)) {
+                const btn = document.createElement('button');
+                btn.className = 'theme-btn' + (key === currentTheme ? ' active' : '');
+                btn.textContent = name;
+                btn.onclick = () => switchTheme(key);
+                selector.appendChild(btn);
+            }
+        };
+
+        function switchTheme(themeName) {
+            currentTheme = themeName;
+            config = themes[themeName];
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === themeNames[themeName]);
+            });
+            // Reinitialize
+            if (config.style === 'lightning') initLightning();
+            else if (config.style === 'formal') initFormal();
+            else if (config.style === 'multimodal') initMultimodal();
+            else if (config.style === 'corporate') initCorporate();
+            else if (config.style === 'official') initOfficial();
+            else if (config.style === 'hardware') initHardware();
+            else if (config.style === 'productivity') initProductivity();
+            else if (config.style === 'opensource') initOpensource();
+            drawBackground();
+        }
+
+        function downloadCurrent() {
+            saveCanvas(outputNames[currentTheme].replace('.png', ''), 'png');
+        }
+
+        async function downloadAll() {
+            const progress = document.getElementById('progress');
+            progress.style.display = 'block';
+            const themeKeys = Object.keys(themes);
+
+            for (let i = 0; i < themeKeys.length; i++) {
+                const themeName = themeKeys[i];
+                progress.textContent = `Generating ${i + 1}/${themeKeys.length}: ${themeNames[themeName]}...`;
+                switchTheme(themeName);
+
+                // Wait for animation to develop
+                await new Promise(resolve => setTimeout(resolve, 2500));
+
+                saveCanvas(outputNames[themeName].replace('.png', ''), 'png');
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+
+            progress.textContent = 'All images downloaded!';
+            setTimeout(() => { progress.style.display = 'none'; }, 3000);
+        }
+        let particles = [];
+        let nodes = [];
+        let lightningBolts = [];
+        let time = 0;
+
+        function setup() {
+            let canvas = createCanvas(600, 400);
+            canvas.parent('canvas-container');
+            colorMode(RGB, 255, 255, 255, 100);
+            randomSeed(config.seed);
+            noiseSeed(config.seed);
+
+            if (config.style === 'lightning') initLightning();
+            else if (config.style === 'formal') initFormal();
+            else if (config.style === 'multimodal') initMultimodal();
+            else if (config.style === 'corporate') initCorporate();
+            else if (config.style === 'official') initOfficial();
+            else if (config.style === 'hardware') initHardware();
+            else if (config.style === 'productivity') initProductivity();
+            else if (config.style === 'opensource') initOpensource();
+
+            drawBackground();
+        }
+
+        function drawBackground() {
+            background(config.bg[0], config.bg[1], config.bg[2]);
+            for (let y = 0; y < height; y++) {
+                let alpha = map(y, 0, height, 0, 20);
+                stroke(255, 255, 255, alpha * 0.1);
+                line(0, y, width, y);
+            }
+        }
+
+        // === LIGHTNING STYLE (GPT-4 Turbo - Speed/Power) ===
+        function initLightning() {
+            particles = [];
+            lightningBolts = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: random(-2, 2),
+                    vy: random(-2, 2),
+                    trail: [],
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+            for (let i = 0; i < 5; i++) {
+                createLightningBolt();
+            }
+        }
+
+        function createLightningBolt() {
+            let bolt = {
+                points: [],
+                alpha: 100,
+                color: config.colors[floor(random(3))]
+            };
+            let x = random(width * 0.2, width * 0.8);
+            let y = 0;
+            bolt.points.push({x, y});
+            while (y < height) {
+                x += random(-30, 30);
+                y += random(15, 40);
+                bolt.points.push({x: constrain(x, 20, width - 20), y});
+                if (random() < 0.3 && bolt.points.length > 2) {
+                    let branch = {points: [{x, y}], alpha: 60, color: bolt.color};
+                    let bx = x, by = y;
+                    for (let j = 0; j < random(3, 6); j++) {
+                        bx += random(-20, 20);
+                        by += random(10, 25);
+                        branch.points.push({x: bx, y: by});
+                    }
+                    lightningBolts.push(branch);
+                }
+            }
+            lightningBolts.push(bolt);
+        }
+
+        function drawLightning() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            for (let p of particles) {
+                let angle = noise(p.x * 0.008, p.y * 0.008, time * 0.5) * TWO_PI * 2;
+                p.vx = cos(angle) * 3;
+                p.vy = sin(angle) * 3;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.trail.push({x: p.x, y: p.y});
+                if (p.trail.length > 20) p.trail.shift();
+                if (p.x < 0) p.x = width;
+                if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height;
+                if (p.y > height) p.y = 0;
+
+                noFill();
+                beginShape();
+                for (let i = 0; i < p.trail.length; i++) {
+                    let alpha = map(i, 0, p.trail.length, 0, 50);
+                    stroke(red(p.color), green(p.color), blue(p.color), alpha);
+                    strokeWeight(map(i, 0, p.trail.length, 0.5, 2));
+                    vertex(p.trail[i].x, p.trail[i].y);
+                }
+                endShape();
+            }
+
+            for (let bolt of lightningBolts) {
+                if (bolt.alpha > 0) {
+                    let c = color(bolt.color);
+                    for (let w = 8; w > 0; w -= 2) {
+                        stroke(red(c), green(c), blue(c), bolt.alpha * (w / 8) * 0.3);
+                        strokeWeight(w);
+                        noFill();
+                        beginShape();
+                        for (let pt of bolt.points) vertex(pt.x, pt.y);
+                        endShape();
+                    }
+                    stroke(255, 255, 255, bolt.alpha);
+                    strokeWeight(1);
+                    noFill();
+                    beginShape();
+                    for (let pt of bolt.points) vertex(pt.x, pt.y);
+                    endShape();
+                    bolt.alpha -= 0.5;
+                }
+            }
+
+            if (random() < 0.02) {
+                lightningBolts = lightningBolts.filter(b => b.alpha > 0);
+                createLightningBolt();
+            }
+        }
+
+        // === FORMAL STYLE (EU AI Act - Regulatory/Official) ===
+        function initFormal() {
+            nodes = [];
+            let cols = 8, rows = 6;
+            for (let i = 0; i < cols; i++) {
+                for (let j = 0; j < rows; j++) {
+                    nodes.push({
+                        x: (i + 0.5) * (width / cols),
+                        y: (j + 0.5) * (height / rows),
+                        size: random(3, 8),
+                        phase: random(TWO_PI),
+                        color: color(config.colors[floor(random(config.colors.length))])
+                    });
+                }
+            }
+        }
+
+        function drawFormal() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 6);
+            rect(0, 0, width, height);
+
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    let d = dist(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                    if (d < 120) {
+                        let pulse = (sin(time * 2 + nodes[i].phase) + 1) / 2;
+                        stroke(red(nodes[i].color), green(nodes[i].color), blue(nodes[i].color), 15 + pulse * 15);
+                        strokeWeight(0.5 + pulse * 0.5);
+                        line(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                    }
+                }
+            }
+
+            for (let n of nodes) {
+                let pulse = (sin(time * 1.5 + n.phase) + 1) / 2;
+                let goldC = color(config.colors[1]);
+                noStroke();
+                fill(red(goldC), green(goldC), blue(goldC), 15);
+                ellipse(n.x, n.y, n.size * 4 + pulse * 8);
+                fill(red(n.color), green(n.color), blue(n.color), 50);
+                ellipse(n.x, n.y, n.size * 2 + pulse * 4);
+                fill(255, 255, 255, 60 + pulse * 30);
+                ellipse(n.x, n.y, n.size);
+            }
+
+            noFill();
+            stroke(red(color(config.colors[1])), green(color(config.colors[1])), blue(color(config.colors[1])), 20);
+            strokeWeight(2);
+            rect(30, 30, width - 60, height - 60, 5);
+        }
+
+        // === MULTIMODAL STYLE (Google Gemini - Dynamic/Colorful) ===
+        function initMultimodal() {
+            particles = [];
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: 0,
+                    vy: 0,
+                    size: random(4, 12),
+                    colorIndex: floor(random(4)),
+                    phase: random(TWO_PI),
+                    orbit: random(50, 150),
+                    speed: random(0.01, 0.03)
+                });
+            }
+            nodes = [];
+            for (let i = 0; i < 4; i++) {
+                let angle = (TWO_PI / 4) * i;
+                nodes.push({
+                    x: width / 2 + cos(angle) * 80,
+                    y: height / 2 + sin(angle) * 60,
+                    color: color(config.colors[i])
+                });
+            }
+        }
+
+        function drawMultimodal() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 10);
+            rect(0, 0, width, height);
+
+            for (let n of nodes) {
+                n.x += sin(time * 2 + nodes.indexOf(n)) * 0.5;
+                n.y += cos(time * 2 + nodes.indexOf(n)) * 0.3;
+            }
+
+            for (let p of particles) {
+                let target = nodes[p.colorIndex];
+                let angle = atan2(p.y - target.y, p.x - target.x) + p.speed;
+                let dist_to_center = dist(p.x, p.y, target.x, target.y);
+                let targetDist = p.orbit + sin(time * 2 + p.phase) * 20;
+                p.x = target.x + cos(angle + time * p.speed * 10) * lerp(dist_to_center, targetDist, 0.05);
+                p.y = target.y + sin(angle + time * p.speed * 10) * lerp(dist_to_center, targetDist, 0.05);
+
+                let c = color(config.colors[p.colorIndex]);
+                let pulse = (sin(time * 3 + p.phase) + 1) / 2;
+                noStroke();
+                fill(red(c), green(c), blue(c), 20);
+                ellipse(p.x, p.y, p.size * 2 + pulse * 4);
+                fill(red(c), green(c), blue(c), 60);
+                ellipse(p.x, p.y, p.size + pulse * 2);
+            }
+
+            for (let n of nodes) {
+                noStroke();
+                fill(red(n.color), green(n.color), blue(n.color), 30);
+                ellipse(n.x, n.y, 40);
+                fill(red(n.color), green(n.color), blue(n.color), 60);
+                ellipse(n.x, n.y, 20);
+                fill(255, 255, 255, 80);
+                ellipse(n.x, n.y, 8);
+            }
+        }
+
+        // === CORPORATE STYLE (Amazon/Anthropic - Professional) ===
+        function initCorporate() {
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    targetX: random(width),
+                    targetY: random(height),
+                    size: random(3, 8),
+                    color: color(config.colors[floor(random(config.colors.length))]),
+                    phase: random(TWO_PI)
+                });
+            }
+        }
+
+        function drawCorporate() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 8);
+            rect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    let d = dist(particles[i].x, particles[i].y, particles[j].x, particles[j].y);
+                    if (d < 100) {
+                        let alpha = map(d, 0, 100, 25, 0);
+                        let orangeC = color(config.colors[0]);
+                        stroke(red(orangeC), green(orangeC), blue(orangeC), alpha);
+                        strokeWeight(1);
+                        line(particles[i].x, particles[i].y, particles[j].x, particles[j].y);
+                    }
+                }
+            }
+
+            for (let p of particles) {
+                if (random() < 0.01) {
+                    p.targetX = random(width);
+                    p.targetY = random(height);
+                }
+                p.x = lerp(p.x, p.targetX, 0.02);
+                p.y = lerp(p.y, p.targetY, 0.02);
+
+                let pulse = (sin(time * 2 + p.phase) + 1) / 2;
+                noStroke();
+                fill(red(p.color), green(p.color), blue(p.color), 25);
+                ellipse(p.x, p.y, p.size * 3 + pulse * 6);
+                fill(red(p.color), green(p.color), blue(p.color), 60);
+                ellipse(p.x, p.y, p.size + pulse * 3);
+            }
+
+            stroke(255, 150, 0, 30);
+            strokeWeight(3);
+            noFill();
+            arc(width / 2, height / 2 + 50, 200, 80, PI * 0.1, PI * 0.9);
+        }
+
+        // === OFFICIAL STYLE (Biden AI Order - Patriotic) ===
+        function initOfficial() {
+            particles = [];
+            for (let i = 0; i < 120; i++) {
+                let zone = floor(random(3));
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: 0,
+                    vy: 0,
+                    size: random(2, 6),
+                    zone: zone,
+                    color: color(config.colors[zone]),
+                    phase: random(TWO_PI)
+                });
+            }
+        }
+
+        function drawOfficial() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 10);
+            rect(0, 0, width, height);
+
+            for (let p of particles) {
+                let angle = noise(p.x * 0.005, p.y * 0.005, time * 0.3) * TWO_PI * 2;
+                p.vx = cos(angle) * 1.5;
+                p.vy = sin(angle) * 1.5;
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0) p.x = width;
+                if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height;
+                if (p.y > height) p.y = 0;
+
+                let pulse = (sin(time * 2 + p.phase) + 1) / 2;
+                noStroke();
+                fill(red(p.color), green(p.color), blue(p.color), 20);
+                ellipse(p.x, p.y, p.size * 3 + pulse * 4);
+                fill(red(p.color), green(p.color), blue(p.color), 50);
+                ellipse(p.x, p.y, p.size + pulse * 2);
+            }
+
+            noFill();
+            let redC = color(config.colors[0]);
+            let blueC = color(config.colors[2]);
+            stroke(red(redC), green(redC), blue(redC), 25);
+            strokeWeight(4);
+            line(50, 50, width - 50, 50);
+            line(50, height - 50, width - 50, height - 50);
+            stroke(red(blueC), green(blueC), blue(blueC), 25);
+            line(50, 50, 50, height - 50);
+            line(width - 50, 50, width - 50, height - 50);
+
+            for (let i = 0; i < 5; i++) {
+                let sx = random(60, 150);
+                let sy = random(60, 150);
+                drawStar(sx, sy, 5, 10, color(255, 255, 255, 30 + sin(time * 3 + i) * 15));
+            }
+        }
+
+        function drawStar(x, y, r1, r2, c) {
+            fill(c);
+            noStroke();
+            beginShape();
+            for (let i = 0; i < 10; i++) {
+                let angle = TWO_PI * i / 10 - HALF_PI;
+                let r = i % 2 === 0 ? r2 : r1;
+                vertex(x + cos(angle) * r, y + sin(angle) * r);
+            }
+            endShape(CLOSE);
+        }
+
+        // === HARDWARE STYLE (Nvidia - Tech/Chips) ===
+        function initHardware() {
+            nodes = [];
+            let gridSize = 12;
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (random() < 0.6) {
+                        nodes.push({
+                            x: 50 + i * ((width - 100) / (gridSize - 1)),
+                            y: 50 + j * ((height - 100) / (gridSize - 1)),
+                            active: random() < 0.3,
+                            phase: random(TWO_PI),
+                            connections: []
+                        });
+                    }
+                }
+            }
+            for (let n of nodes) {
+                for (let other of nodes) {
+                    if (n !== other) {
+                        let d = dist(n.x, n.y, other.x, other.y);
+                        if (d < 80 && d > 30 && random() < 0.3) {
+                            n.connections.push(other);
+                        }
+                    }
+                }
+            }
+        }
+
+        function drawHardware() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 8);
+            rect(0, 0, width, height);
+
+            let greenC = color(config.colors[0]);
+            for (let n of nodes) {
+                for (let conn of n.connections) {
+                    let pulse = (sin(time * 3 + n.phase) + 1) / 2;
+                    if (n.active || conn.active) {
+                        stroke(red(greenC), green(greenC), blue(greenC), 20 + pulse * 30);
+                        strokeWeight(1 + pulse);
+                    } else {
+                        stroke(50, 60, 50, 15);
+                        strokeWeight(0.5);
+                    }
+                    line(n.x, n.y, conn.x, conn.y);
+
+                    if ((n.active || conn.active) && random() < 0.1) {
+                        let t = (time * 2 + n.phase) % 1;
+                        let px = lerp(n.x, conn.x, t);
+                        let py = lerp(n.y, conn.y, t);
+                        noStroke();
+                        fill(red(greenC), green(greenC), blue(greenC), 60);
+                        ellipse(px, py, 4);
+                    }
+                }
+            }
+
+            for (let n of nodes) {
+                if (random() < 0.005) n.active = !n.active;
+                let pulse = (sin(time * 2 + n.phase) + 1) / 2;
+                noStroke();
+                if (n.active) {
+                    fill(red(greenC), green(greenC), blue(greenC), 20);
+                    ellipse(n.x, n.y, 16 + pulse * 8);
+                    fill(red(greenC), green(greenC), blue(greenC), 60);
+                    ellipse(n.x, n.y, 8 + pulse * 4);
+                    fill(255, 255, 255, 80);
+                    ellipse(n.x, n.y, 3);
+                } else {
+                    fill(40, 50, 40, 40);
+                    ellipse(n.x, n.y, 6);
+                }
+            }
+        }
+
+        // === PRODUCTIVITY STYLE (MS Copilot - Flowing/Helpful) ===
+        function initProductivity() {
+            particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: 0,
+                    vy: 0,
+                    trail: [],
+                    colorIndex: floor(random(4)),
+                    size: random(3, 7)
+                });
+            }
+        }
+
+        function drawProductivity() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            for (let p of particles) {
+                let angle = noise(p.x * 0.006, p.y * 0.006, time * 0.4) * TWO_PI * 2;
+                angle += sin(time + p.x * 0.01) * 0.5;
+                p.vx = cos(angle) * 2;
+                p.vy = sin(angle) * 2;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.trail.push({x: p.x, y: p.y});
+                if (p.trail.length > 25) p.trail.shift();
+                if (p.x < 0) p.x = width;
+                if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height;
+                if (p.y > height) p.y = 0;
+
+                let c = color(config.colors[p.colorIndex]);
+                noFill();
+                beginShape();
+                for (let i = 0; i < p.trail.length; i++) {
+                    let alpha = map(i, 0, p.trail.length, 0, 50);
+                    stroke(red(c), green(c), blue(c), alpha);
+                    strokeWeight(map(i, 0, p.trail.length, 0.5, p.size * 0.5));
+                    vertex(p.trail[i].x, p.trail[i].y);
+                }
+                endShape();
+
+                noStroke();
+                fill(red(c), green(c), blue(c), 40);
+                ellipse(p.x, p.y, p.size * 2);
+                fill(255, 255, 255, 60);
+                ellipse(p.x, p.y, p.size * 0.6);
+            }
+        }
+
+        // === OPENSOURCE STYLE (Meta Llama 3 - Community/Freedom) ===
+        function initOpensource() {
+            nodes = [];
+            let centerX = width / 2;
+            let centerY = height / 2;
+            nodes.push({x: centerX, y: centerY, size: 30, level: 0, color: color(config.colors[0])});
+            for (let i = 0; i < 8; i++) {
+                let angle = (TWO_PI / 8) * i;
+                nodes.push({
+                    x: centerX + cos(angle) * 100,
+                    y: centerY + sin(angle) * 80,
+                    size: 15,
+                    level: 1,
+                    parent: 0,
+                    color: color(config.colors[(i % 4)])
+                });
+            }
+            for (let i = 0; i < 16; i++) {
+                let angle = (TWO_PI / 16) * i + 0.2;
+                nodes.push({
+                    x: centerX + cos(angle) * 180,
+                    y: centerY + sin(angle) * 140,
+                    size: 8,
+                    level: 2,
+                    parent: 1 + (i % 8),
+                    color: color(config.colors[i % config.colors.length])
+                });
+            }
+            particles = [];
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: random(-1, 1),
+                    vy: random(-1, 1),
+                    size: random(2, 5),
+                    color: color(config.colors[floor(random(config.colors.length))])
+                });
+            }
+        }
+
+        function drawOpensource() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 10);
+            rect(0, 0, width, height);
+
+            for (let i = 0; i < nodes.length; i++) {
+                let n = nodes[i];
+                if (n.parent !== undefined) {
+                    let parent = nodes[n.parent];
+                    let pulse = (sin(time * 2 + i) + 1) / 2;
+                    stroke(red(n.color), green(n.color), blue(n.color), 25 + pulse * 20);
+                    strokeWeight(1 + pulse);
+                    line(n.x, n.y, parent.x, parent.y);
+
+                    let t = (time * 0.5 + i * 0.1) % 1;
+                    let px = lerp(n.x, parent.x, t);
+                    let py = lerp(n.y, parent.y, t);
+                    noStroke();
+                    fill(255, 255, 255, 50);
+                    ellipse(px, py, 4);
+                }
+            }
+
+            for (let i = 0; i < nodes.length; i++) {
+                let n = nodes[i];
+                let pulse = (sin(time * 1.5 + i * 0.5) + 1) / 2;
+                let sz = n.size + pulse * 6;
+                noStroke();
+                fill(red(n.color), green(n.color), blue(n.color), 15);
+                ellipse(n.x, n.y, sz * 2);
+                fill(red(n.color), green(n.color), blue(n.color), 45);
+                ellipse(n.x, n.y, sz);
+                fill(255, 255, 255, 50 + pulse * 30);
+                ellipse(n.x, n.y, sz * 0.3);
+            }
+
+            for (let p of particles) {
+                p.x += p.vx + sin(time + p.x * 0.01) * 0.3;
+                p.y += p.vy + cos(time + p.y * 0.01) * 0.3;
+                if (p.x < 0) p.x = width;
+                if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height;
+                if (p.y > height) p.y = 0;
+                noStroke();
+                fill(red(p.color), green(p.color), blue(p.color), 30);
+                ellipse(p.x, p.y, p.size);
+            }
+        }
+
+        function draw() {
+            time += 0.02;
+
+            if (config.style === 'lightning') drawLightning();
+            else if (config.style === 'formal') drawFormal();
+            else if (config.style === 'multimodal') drawMultimodal();
+            else if (config.style === 'corporate') drawCorporate();
+            else if (config.style === 'official') drawOfficial();
+            else if (config.style === 'hardware') drawHardware();
+            else if (config.style === 'productivity') drawProductivity();
+            else if (config.style === 'opensource') drawOpensource();
+        }
+    </script>
+</body>
+</html>

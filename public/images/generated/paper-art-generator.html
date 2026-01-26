@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Paper Art Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <style>
+        body { margin: 0; background: #0a0a1a; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; font-family: sans-serif; }
+        #canvas-container { border-radius: 12px; overflow: hidden; }
+        .controls { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        button { background: #4a90d9; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #3a7fc9; }
+        button.active { background: #d97757; }
+        .info { color: #888; margin-top: 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div class="controls">
+        <button onclick="setTheme('chain-of-thought')">Chain of Thought</button>
+        <button onclick="setTheme('lora')">LoRA</button>
+        <button onclick="setTheme('clip')">CLIP</button>
+        <button onclick="setTheme('llama2')">Llama 2</button>
+        <button onclick="setTheme('gpt4')">GPT-4</button>
+        <button onclick="downloadPNG()">Download PNG</button>
+    </div>
+    <div class="info">Click a theme button, wait for animation to settle, then download</div>
+    <script>
+        // Get theme from URL: ?theme=chain-of-thought
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentTheme = urlParams.get('theme') || 'chain-of-thought';
+
+        const themes = {
+            'chain-of-thought': {
+                seed: 101,
+                colors: ['#FFB347', '#FF8C42', '#FFDA77', '#FFF8DC', '#E8D5B7'],
+                bg: [15, 12, 25],
+                accent: '#FFB347',
+                style: 'chain'
+            },
+            'lora': {
+                seed: 202,
+                colors: ['#00CED1', '#20B2AA', '#48D1CC', '#7FFFD4', '#E0FFFF'],
+                bg: [8, 15, 25],
+                accent: '#00CED1',
+                style: 'matrices'
+            },
+            'clip': {
+                seed: 303,
+                colors: ['#FF6B9D', '#9B59B6', '#3498DB', '#1ABC9C', '#F39C12'],
+                bg: [18, 10, 28],
+                accent: '#FF6B9D',
+                style: 'multimodal'
+            },
+            'llama2': {
+                seed: 404,
+                colors: ['#0668E1', '#1877F2', '#4A90D9', '#7CB9E8', '#C9E4FF'],
+                bg: [5, 12, 30],
+                accent: '#0668E1',
+                style: 'llama'
+            },
+            'gpt4': {
+                seed: 505,
+                colors: ['#10A37F', '#19C37D', '#6EE7B7', '#A7F3D0', '#D1FAE5'],
+                bg: [8, 12, 15],
+                accent: '#10A37F',
+                style: 'neural'
+            }
+        };
+
+        let config;
+        let particles = [];
+        let nodes = [];
+        let connections = [];
+        let matrices = [];
+        let time = 0;
+        let frameCount = 0;
+
+        function setTheme(themeName) {
+            currentTheme = themeName;
+            config = themes[themeName];
+            document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            initializeSystem();
+        }
+
+        function setup() {
+            let canvas = createCanvas(600, 400);
+            canvas.parent('canvas-container');
+            colorMode(RGB, 255, 255, 255, 100);
+            config = themes[currentTheme];
+            initializeSystem();
+        }
+
+        function initializeSystem() {
+            randomSeed(config.seed);
+            noiseSeed(config.seed);
+            particles = [];
+            nodes = [];
+            connections = [];
+            matrices = [];
+            time = 0;
+            frameCount = 0;
+
+            if (config.style === 'chain') initChain();
+            else if (config.style === 'matrices') initMatrices();
+            else if (config.style === 'multimodal') initMultimodal();
+            else if (config.style === 'llama') initLlama();
+            else if (config.style === 'neural') initNeural();
+
+            drawBackground();
+        }
+
+        function drawBackground() {
+            background(config.bg[0], config.bg[1], config.bg[2]);
+            // Subtle gradient overlay
+            for (let y = 0; y < height; y++) {
+                let alpha = map(y, 0, height, 0, 15);
+                stroke(255, 255, 255, alpha * 0.1);
+                line(0, y, width, y);
+            }
+        }
+
+        // === CHAIN OF THOUGHT - Connected reasoning nodes ===
+        function initChain() {
+            // Create chain of reasoning nodes from left to right
+            let stepCount = 6;
+            let stepWidth = width / (stepCount + 1);
+
+            for (let i = 0; i < stepCount; i++) {
+                let x = stepWidth * (i + 1);
+                let y = height/2 + sin(i * 0.8) * 60 + random(-20, 20);
+                nodes.push({
+                    x: x,
+                    y: y,
+                    size: 35 - i * 2,
+                    pulse: random(TWO_PI),
+                    colorIdx: i % config.colors.length
+                });
+            }
+
+            // Add floating thought particles
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: random(-0.3, 0.3),
+                    vy: random(-0.3, 0.3),
+                    size: random(2, 5),
+                    colorIdx: floor(random(config.colors.length))
+                });
+            }
+        }
+
+        function drawChain() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            // Draw connections between nodes (arrows)
+            for (let i = 0; i < nodes.length - 1; i++) {
+                let n1 = nodes[i];
+                let n2 = nodes[i + 1];
+                let pulse = (sin(time * 2 + i) + 1) / 2;
+
+                // Animated connection line
+                let col = color(config.colors[i % config.colors.length]);
+                stroke(red(col), green(col), blue(col), 40 + pulse * 30);
+                strokeWeight(2 + pulse);
+
+                // Curved arrow
+                noFill();
+                beginShape();
+                let midX = (n1.x + n2.x) / 2;
+                let midY = (n1.y + n2.y) / 2 - 20;
+                curveVertex(n1.x, n1.y);
+                curveVertex(n1.x, n1.y);
+                curveVertex(midX, midY);
+                curveVertex(n2.x, n2.y);
+                curveVertex(n2.x, n2.y);
+                endShape();
+
+                // Arrow head
+                let angle = atan2(n2.y - midY, n2.x - midX);
+                fill(red(col), green(col), blue(col), 60);
+                noStroke();
+                push();
+                translate(n2.x - cos(angle) * 25, n2.y - sin(angle) * 25);
+                rotate(angle);
+                triangle(0, 0, -10, -5, -10, 5);
+                pop();
+
+                // Moving dot along path
+                let t = (time * 0.3 + i * 0.2) % 1;
+                let dotX = bezierPoint(n1.x, midX, midX, n2.x, t);
+                let dotY = bezierPoint(n1.y, midY, midY, n2.y, t);
+                fill(255, 255, 255, 80);
+                ellipse(dotX, dotY, 6, 6);
+            }
+
+            // Draw nodes
+            for (let i = 0; i < nodes.length; i++) {
+                let n = nodes[i];
+                let pulse = (sin(time * 1.5 + n.pulse) + 1) / 2;
+                let col = color(config.colors[n.colorIdx]);
+
+                // Outer glow
+                noStroke();
+                fill(red(col), green(col), blue(col), 15);
+                ellipse(n.x, n.y, n.size * 2.5 + pulse * 10, n.size * 2.5 + pulse * 10);
+
+                // Main node
+                fill(red(col), green(col), blue(col), 50);
+                ellipse(n.x, n.y, n.size + pulse * 5, n.size + pulse * 5);
+
+                // Inner bright core
+                fill(255, 255, 255, 60 + pulse * 30);
+                ellipse(n.x, n.y, n.size * 0.4, n.size * 0.4);
+
+                // Step number
+                fill(255, 255, 255, 80);
+                textAlign(CENTER, CENTER);
+                textSize(12);
+                text(i + 1, n.x, n.y);
+            }
+
+            // Draw floating particles
+            for (let p of particles) {
+                p.x += p.vx + sin(time + p.x * 0.01) * 0.2;
+                p.y += p.vy + cos(time + p.y * 0.01) * 0.2;
+
+                if (p.x < 0) p.x = width;
+                if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height;
+                if (p.y > height) p.y = 0;
+
+                let col = color(config.colors[p.colorIdx]);
+                noStroke();
+                fill(red(col), green(col), blue(col), 30);
+                ellipse(p.x, p.y, p.size, p.size);
+            }
+        }
+
+        // === LORA - Low-rank matrices visualization ===
+        function initMatrices() {
+            // Create matrix grid representations
+            let matrixCount = 3;
+            let spacing = width / (matrixCount + 1);
+
+            for (let m = 0; m < matrixCount; m++) {
+                let rows = m === 1 ? 4 : 8; // Middle matrix is low-rank
+                let cols = m === 1 ? 8 : 4;
+                let cellSize = 12;
+                let startX = spacing * (m + 1) - (cols * cellSize) / 2;
+                let startY = height/2 - (rows * cellSize) / 2;
+
+                matrices.push({
+                    x: startX,
+                    y: startY,
+                    rows: rows,
+                    cols: cols,
+                    cellSize: cellSize,
+                    isLowRank: m === 1,
+                    phase: m * PI/3
+                });
+            }
+
+            // Particles for data flow
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    targetMatrix: floor(random(3)),
+                    progress: random(1),
+                    size: random(2, 4),
+                    colorIdx: floor(random(config.colors.length))
+                });
+            }
+        }
+
+        function drawMatrices() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 15);
+            rect(0, 0, width, height);
+
+            // Draw compression arrows between matrices
+            for (let i = 0; i < matrices.length - 1; i++) {
+                let m1 = matrices[i];
+                let m2 = matrices[i + 1];
+                let startX = m1.x + m1.cols * m1.cellSize + 10;
+                let endX = m2.x - 10;
+                let y = height/2;
+
+                let pulse = (sin(time * 2 + i) + 1) / 2;
+                let col = color(config.colors[i + 1]);
+                stroke(red(col), green(col), blue(col), 40 + pulse * 20);
+                strokeWeight(2);
+                line(startX, y, endX, y);
+
+                // Arrow
+                fill(red(col), green(col), blue(col), 60);
+                noStroke();
+                triangle(endX, y, endX - 8, y - 4, endX - 8, y + 4);
+            }
+
+            // Draw matrices
+            for (let m of matrices) {
+                let pulse = (sin(time * 1.5 + m.phase) + 1) / 2;
+
+                for (let r = 0; r < m.rows; r++) {
+                    for (let c = 0; c < m.cols; c++) {
+                        let x = m.x + c * m.cellSize;
+                        let y = m.y + r * m.cellSize;
+
+                        let val = noise(r * 0.3, c * 0.3, time * 0.5 + m.phase);
+                        let colIdx = floor(val * config.colors.length);
+                        let col = color(config.colors[colIdx]);
+
+                        let alpha = m.isLowRank ? 60 + pulse * 30 : 40 + val * 30;
+                        let size = m.cellSize - 2;
+
+                        noStroke();
+                        fill(red(col), green(col), blue(col), alpha);
+                        rect(x, y, size, size, 2);
+
+                        // Highlight diagonal for low-rank
+                        if (m.isLowRank && r === c && r < min(m.rows, m.cols)) {
+                            fill(255, 255, 255, 40 + pulse * 40);
+                            rect(x, y, size, size, 2);
+                        }
+                    }
+                }
+
+                // Matrix border glow
+                let col = color(config.accent);
+                noFill();
+                stroke(red(col), green(col), blue(col), 30 + pulse * 20);
+                strokeWeight(2);
+                rect(m.x - 4, m.y - 4, m.cols * m.cellSize + 4, m.rows * m.cellSize + 4, 4);
+            }
+
+            // Labels
+            fill(255, 255, 255, 60);
+            textAlign(CENTER);
+            textSize(10);
+            text("W", matrices[0].x + matrices[0].cols * matrices[0].cellSize / 2, matrices[0].y - 15);
+            text("A", matrices[1].x + matrices[1].cols * matrices[1].cellSize / 2, matrices[1].y - 15);
+            text("B", matrices[2].x + matrices[2].cols * matrices[2].cellSize / 2, matrices[2].y - 15);
+
+            // Flowing particles
+            for (let p of particles) {
+                p.progress += 0.005;
+                if (p.progress > 1) {
+                    p.progress = 0;
+                    p.targetMatrix = (p.targetMatrix + 1) % 3;
+                }
+
+                let m = matrices[p.targetMatrix];
+                let nextM = matrices[(p.targetMatrix + 1) % 3];
+                let startX = m.x + m.cols * m.cellSize / 2;
+                let endX = nextM.x + nextM.cols * nextM.cellSize / 2;
+
+                p.x = lerp(startX, endX, p.progress);
+                p.y = height/2 + sin(p.progress * PI) * 30;
+
+                let col = color(config.colors[p.colorIdx]);
+                noStroke();
+                fill(red(col), green(col), blue(col), 50);
+                ellipse(p.x, p.y, p.size, p.size);
+            }
+        }
+
+        // === CLIP - Multimodal image-text connection ===
+        function initMultimodal() {
+            // Image side (left) - grid of visual elements
+            for (let i = 0; i < 16; i++) {
+                let row = floor(i / 4);
+                let col = i % 4;
+                nodes.push({
+                    x: 80 + col * 50,
+                    y: 100 + row * 50,
+                    size: 20,
+                    type: 'image',
+                    colorIdx: i % config.colors.length,
+                    pulse: random(TWO_PI)
+                });
+            }
+
+            // Text side (right) - text embedding representations
+            for (let i = 0; i < 8; i++) {
+                nodes.push({
+                    x: 420 + (i % 2) * 60,
+                    y: 80 + floor(i / 2) * 70,
+                    size: 25,
+                    type: 'text',
+                    colorIdx: (i + 2) % config.colors.length,
+                    pulse: random(TWO_PI)
+                });
+            }
+
+            // Create connections between image and text nodes
+            for (let i = 0; i < 16; i++) {
+                let imgNode = nodes[i];
+                let textIdx = 16 + floor(i / 2);
+                if (textIdx < nodes.length) {
+                    connections.push({
+                        from: i,
+                        to: textIdx,
+                        strength: random(0.3, 1)
+                    });
+                }
+            }
+        }
+
+        function drawMultimodal() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            // Draw central embedding space
+            let centerX = width/2;
+            let centerY = height/2;
+
+            let pulse = (sin(time) + 1) / 2;
+            noStroke();
+            fill(255, 255, 255, 5 + pulse * 5);
+            ellipse(centerX, centerY, 150, 150);
+
+            stroke(255, 255, 255, 20);
+            strokeWeight(1);
+            noFill();
+            ellipse(centerX, centerY, 120, 120);
+
+            // Draw connections
+            for (let conn of connections) {
+                let n1 = nodes[conn.from];
+                let n2 = nodes[conn.to];
+                let pulse = (sin(time * 2 + conn.strength * 10) + 1) / 2;
+
+                // Color gradient from image to text
+                let col1 = color(config.colors[0]);
+                let col2 = color(config.colors[2]);
+
+                strokeWeight(conn.strength * 2 + pulse);
+
+                // Draw through center
+                let midX = centerX + random(-20, 20);
+                let midY = centerY + random(-20, 20);
+
+                stroke(red(col1), green(col1), blue(col1), 20 + pulse * 15);
+                line(n1.x, n1.y, midX, midY);
+
+                stroke(red(col2), green(col2), blue(col2), 20 + pulse * 15);
+                line(midX, midY, n2.x, n2.y);
+
+                // Flowing dot
+                let t = (time * 0.3 + conn.strength) % 1;
+                let dotX, dotY;
+                if (t < 0.5) {
+                    dotX = lerp(n1.x, midX, t * 2);
+                    dotY = lerp(n1.y, midY, t * 2);
+                } else {
+                    dotX = lerp(midX, n2.x, (t - 0.5) * 2);
+                    dotY = lerp(midY, n2.y, (t - 0.5) * 2);
+                }
+                noStroke();
+                fill(255, 255, 255, 60);
+                ellipse(dotX, dotY, 4, 4);
+            }
+
+            // Draw nodes
+            for (let i = 0; i < nodes.length; i++) {
+                let n = nodes[i];
+                let pulse = (sin(time * 1.5 + n.pulse) + 1) / 2;
+                let col = color(config.colors[n.colorIdx]);
+
+                noStroke();
+
+                if (n.type === 'image') {
+                    // Square for image patches
+                    fill(red(col), green(col), blue(col), 15);
+                    rect(n.x - n.size, n.y - n.size, n.size * 2, n.size * 2, 4);
+                    fill(red(col), green(col), blue(col), 40 + pulse * 20);
+                    rect(n.x - n.size * 0.6, n.y - n.size * 0.6, n.size * 1.2, n.size * 1.2, 3);
+                } else {
+                    // Rounded for text tokens
+                    fill(red(col), green(col), blue(col), 15);
+                    ellipse(n.x, n.y, n.size * 2.5 + pulse * 5, n.size * 2.5 + pulse * 5);
+                    fill(red(col), green(col), blue(col), 50);
+                    ellipse(n.x, n.y, n.size + pulse * 3, n.size + pulse * 3);
+                }
+
+                // Core highlight
+                fill(255, 255, 255, 40 + pulse * 30);
+                ellipse(n.x, n.y, 6, 6);
+            }
+
+            // Labels
+            fill(255, 255, 255, 50);
+            textAlign(CENTER);
+            textSize(11);
+            text("Image", 130, 320);
+            text("Text", 450, 320);
+            text("Embedding", centerX, centerY + 90);
+        }
+
+        // === LLAMA 2 - Meta blue with llama-inspired curves ===
+        function initLlama() {
+            // Central llama-inspired shape using curves
+            let centerX = width/2;
+            let centerY = height/2;
+
+            // Create flowing curve points
+            for (let i = 0; i < 60; i++) {
+                let angle = (i / 60) * TWO_PI;
+                let r = 80 + sin(angle * 3) * 30 + cos(angle * 2) * 20;
+                nodes.push({
+                    x: centerX + cos(angle) * r,
+                    y: centerY + sin(angle) * r,
+                    angle: angle,
+                    baseR: r,
+                    colorIdx: i % config.colors.length
+                });
+            }
+
+            // Particles flowing around
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    angle: random(TWO_PI),
+                    radius: random(100, 180),
+                    speed: random(0.005, 0.015),
+                    size: random(2, 5),
+                    colorIdx: floor(random(config.colors.length))
+                });
+            }
+        }
+
+        function drawLlama() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 12);
+            rect(0, 0, width, height);
+
+            let centerX = width/2;
+            let centerY = height/2;
+
+            // Outer glow rings
+            for (let ring = 3; ring > 0; ring--) {
+                let pulse = (sin(time + ring * 0.5) + 1) / 2;
+                let col = color(config.colors[ring % config.colors.length]);
+                noFill();
+                stroke(red(col), green(col), blue(col), 10 + pulse * 10);
+                strokeWeight(2);
+                ellipse(centerX, centerY, 200 + ring * 40 + pulse * 10, 200 + ring * 40 + pulse * 10);
+            }
+
+            // Draw the llama-inspired shape
+            noFill();
+            beginShape();
+            for (let i = 0; i < nodes.length; i++) {
+                let n = nodes[i];
+                let pulse = sin(time * 2 + n.angle * 3) * 10;
+                let r = n.baseR + pulse;
+                n.x = centerX + cos(n.angle) * r;
+                n.y = centerY + sin(n.angle) * r;
+
+                let col = color(config.colors[n.colorIdx]);
+                stroke(red(col), green(col), blue(col), 60);
+                strokeWeight(3);
+                curveVertex(n.x, n.y);
+            }
+            endShape(CLOSE);
+
+            // Inner shape
+            beginShape();
+            for (let i = 0; i < nodes.length; i++) {
+                let n = nodes[i];
+                let r = n.baseR * 0.6;
+                let x = centerX + cos(n.angle) * r;
+                let y = centerY + sin(n.angle) * r;
+
+                let col = color(config.colors[(n.colorIdx + 2) % config.colors.length]);
+                stroke(red(col), green(col), blue(col), 40);
+                strokeWeight(2);
+                curveVertex(x, y);
+            }
+            endShape(CLOSE);
+
+            // Center glow
+            let pulse = (sin(time * 1.5) + 1) / 2;
+            noStroke();
+            fill(config.colors[0]);
+            let col = color(config.colors[0]);
+            for (let i = 50; i > 0; i -= 5) {
+                fill(red(col), green(col), blue(col), map(i, 0, 50, 40, 5));
+                ellipse(centerX, centerY, i + pulse * 10, i + pulse * 10);
+            }
+
+            // Orbiting particles
+            for (let p of particles) {
+                p.angle += p.speed;
+                let wobble = sin(time * 3 + p.angle * 5) * 15;
+                let x = centerX + cos(p.angle) * (p.radius + wobble);
+                let y = centerY + sin(p.angle) * (p.radius + wobble);
+
+                let col = color(config.colors[p.colorIdx]);
+                noStroke();
+                fill(red(col), green(col), blue(col), 40);
+                ellipse(x, y, p.size * 2, p.size * 2);
+                fill(red(col), green(col), blue(col), 70);
+                ellipse(x, y, p.size, p.size);
+            }
+
+            // Meta-style "2" hint
+            fill(255, 255, 255, 30);
+            textAlign(CENTER, CENTER);
+            textSize(60);
+            textStyle(BOLD);
+            text("2", centerX, centerY);
+        }
+
+        // === GPT-4 - OpenAI green neural network ===
+        function initNeural() {
+            // Create layered neural network
+            let layers = [4, 6, 8, 6, 4];
+            let layerSpacing = width / (layers.length + 1);
+
+            for (let l = 0; l < layers.length; l++) {
+                let nodeCount = layers[l];
+                let nodeSpacing = height / (nodeCount + 1);
+
+                for (let n = 0; n < nodeCount; n++) {
+                    nodes.push({
+                        x: layerSpacing * (l + 1),
+                        y: nodeSpacing * (n + 1),
+                        layer: l,
+                        size: 12,
+                        pulse: random(TWO_PI),
+                        colorIdx: l % config.colors.length
+                    });
+                }
+            }
+
+            // Create connections between adjacent layers
+            let nodeIdx = 0;
+            for (let l = 0; l < layers.length - 1; l++) {
+                let currentLayerStart = nodeIdx;
+                let currentLayerEnd = nodeIdx + layers[l];
+                let nextLayerStart = currentLayerEnd;
+                let nextLayerEnd = nextLayerStart + layers[l + 1];
+
+                for (let i = currentLayerStart; i < currentLayerEnd; i++) {
+                    for (let j = nextLayerStart; j < nextLayerEnd; j++) {
+                        if (random() > 0.3) { // Not all connections
+                            connections.push({
+                                from: i,
+                                to: j,
+                                weight: random(0.3, 1),
+                                phase: random(TWO_PI)
+                            });
+                        }
+                    }
+                }
+                nodeIdx = currentLayerEnd;
+            }
+        }
+
+        function drawNeural() {
+            noStroke();
+            fill(config.bg[0], config.bg[1], config.bg[2], 15);
+            rect(0, 0, width, height);
+
+            // Draw connections with activation flow
+            for (let conn of connections) {
+                let n1 = nodes[conn.from];
+                let n2 = nodes[conn.to];
+                let pulse = (sin(time * 3 + conn.phase) + 1) / 2;
+
+                let col = color(config.colors[n1.colorIdx]);
+                stroke(red(col), green(col), blue(col), 15 + pulse * conn.weight * 20);
+                strokeWeight(conn.weight * 1.5);
+                line(n1.x, n1.y, n2.x, n2.y);
+
+                // Signal propagation dot
+                let t = (time * 0.5 + conn.phase) % 1;
+                let dotX = lerp(n1.x, n2.x, t);
+                let dotY = lerp(n1.y, n2.y, t);
+                noStroke();
+                fill(red(col), green(col), blue(col), 40 * conn.weight);
+                ellipse(dotX, dotY, 3, 3);
+            }
+
+            // Draw nodes
+            for (let i = 0; i < nodes.length; i++) {
+                let n = nodes[i];
+                let pulse = (sin(time * 2 + n.pulse) + 1) / 2;
+                let col = color(config.colors[n.colorIdx]);
+
+                noStroke();
+                // Outer glow
+                fill(red(col), green(col), blue(col), 15);
+                ellipse(n.x, n.y, n.size * 3 + pulse * 8, n.size * 3 + pulse * 8);
+
+                // Main node
+                fill(red(col), green(col), blue(col), 50 + pulse * 30);
+                ellipse(n.x, n.y, n.size + pulse * 4, n.size + pulse * 4);
+
+                // Core
+                fill(255, 255, 255, 50 + pulse * 40);
+                ellipse(n.x, n.y, 4, 4);
+            }
+
+            // Layer labels
+            fill(255, 255, 255, 40);
+            textAlign(CENTER);
+            textSize(9);
+            let layerSpacing = width / 6;
+            text("Input", layerSpacing, height - 20);
+            text("Hidden", layerSpacing * 2, height - 20);
+            text("Hidden", layerSpacing * 3, height - 20);
+            text("Hidden", layerSpacing * 4, height - 20);
+            text("Output", layerSpacing * 5, height - 20);
+        }
+
+        function draw() {
+            time += 0.02;
+            frameCount++;
+
+            if (config.style === 'chain') drawChain();
+            else if (config.style === 'matrices') drawMatrices();
+            else if (config.style === 'multimodal') drawMultimodal();
+            else if (config.style === 'llama') drawLlama();
+            else if (config.style === 'neural') drawNeural();
+        }
+
+        function downloadPNG() {
+            saveCanvas('paper-' + currentTheme, 'png');
+        }
+    </script>
+</body>
+</html>

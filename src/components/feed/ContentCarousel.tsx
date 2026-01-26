@@ -6,6 +6,8 @@ import { CarouselArrowButton } from '@/components/ui';
 import type { ContentCard as ContentCardType } from '@/types';
 
 interface ContentCarouselProps {
+  /** HTML id for anchor link navigation */
+  id?: string;
   title: string;
   items: ContentCardType[];
   onSave: (id: string) => void;
@@ -13,6 +15,7 @@ interface ContentCarouselProps {
 }
 
 export function ContentCarousel({
+  id,
   title,
   items,
   onSave,
@@ -72,7 +75,7 @@ export function ContentCarousel({
   if (items.length === 0) return null;
 
   return (
-    <section className="relative">
+    <section id={id} className="relative scroll-mt-24">
       {/* Section Header */}
       <h2 className="text-xl font-semibold text-[var(--color-text-primary)] mb-4 px-1">
         {title}
